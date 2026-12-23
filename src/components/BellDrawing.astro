@@ -1,0 +1,180 @@
+---
+import { shade } from '../lib/sketch';
+---
+
+<div data-bell>
+  <svg
+    viewBox="0 0 480 200"
+    role="img"
+    aria-label="Bell-state circuit: two qubits start at zero, the first passes through a Hadamard gate, a controlled-NOT links them, then both are measured."
+  >
+    <text x="4" y="57">|0⟩</text>
+    <text x="4" y="157">|0⟩</text>
+    <path d="M52 50H434M52 150H434M218 50V172" />
+    <rect x="92" y="22" width="56" height="56" />
+    <path class="red" d={shade(94, 24, 52, 52, 7, 12)} />
+    <text class="gate" x="120" y="60">H</text>
+    <circle class="dot" cx="218" cy="50" r="9" />
+    <circle class="paper" cx="218" cy="150" r="22" />
+    <path d="M196 150H240M218 128V172" />
+    {[50, 150].map((y, i) => (
+      <g transform={`translate(334 ${y})`}>
+        <rect x="-34" y="-28" width="68" height="56" />
+        <path class="blue" d={shade(-32, -26, 64, 52, 7, 40 + i)} />
+        <path class="dial" d="M-21 14A21 21 0 0 1 21 14" />
+        <path class="dial needle" d="M0 14V-20" />
+        <text class="bit" x="122" y="10" data-bit></text>
+      </g>
+    ))}
+  </svg>
+
+  <div class="try needs-js">
+    <button type="button" class="btn main" data-measure>Measure</button>
+    <dl>
+      {['00', '11'].map((k) => (
+        <div data-tally={k}>
+          <dt>{k}</dt>
+          <dd><span class="count">0</span><span class="marks" aria-hidden="true"></span></dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+  <p class="sr" role="status" data-said></p>
+</div>
+
+<style>
+  svg {
+    width: 100%;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  rect,
+  .paper {
+    fill: var(--surface);
+  }
+  .dot {
+    fill: var(--ink);
+  }
+  .red,
+  .blue {
+    opacity: var(--wash);
+  }
+  .red {
+    stroke: var(--red-pencil);
+  }
+  .blue {
+    stroke: var(--blue-pencil);
+  }
+  .dial {
+    stroke-width: 3.5;
+  }
+  .needle {
+    transform: rotate(0deg);
+    transform-origin: 0 14px;
+    transition: transform 0.35s ease-out;
+  }
+  [data-result='0'] .needle {
+    transform: rotate(-38deg);
+  }
+  [data-result='1'] .needle {
+    transform: rotate(38deg);
+  }
+  text {
+    fill: var(--ink);
+    stroke: none;
+    font: 600 24px var(--sans);
+  }
+  .gate,
+  .bit {
+    font-size: 30px;
+    text-anchor: middle;
+  }
+  .try {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1rem 2rem;
+    margin-top: 1rem;
+    font-family: var(--sans);
+  }
+  dl {
+    flex: 1 1 12rem;
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    min-height: 1.75rem;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .count {
+    min-width: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .marks {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+  }
+  .marks :global(svg) {
+    width: 28px;
+    height: 22px;
+    fill: none;
+    stroke: var(--blue-pencil);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .needle {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-bell]');
+  const button = root?.querySelector('[data-measure]');
+
+  if (root && button) {
+    const said = root.querySelector('[data-said]')!;
+    const bits = root.querySelectorAll('[data-bit]');
+    const counts: Record<string, number> = { '00': 0, '11': 0 };
+    // Four uprights and a crossing stroke, as in a pencil tally.
+    const strokes = ['M4 3L3 19', 'M10 2L10 19', 'M16 3L15 20', 'M22 2L22 19', 'M1 16L26 5'];
+
+    button.addEventListener('click', () => {
+      // An ideal Bell state gives 00 or 11 with equal chance, never 01 or 10.
+      const bit = String(crypto.getRandomValues(new Uint8Array(1))[0] & 1);
+      const key = bit + bit;
+      const n = ++counts[key];
+      root.dataset.result = bit;
+      bits.forEach((b) => (b.textContent = bit));
+
+      const row = root.querySelector(`[data-tally="${key}"]`)!;
+      row.querySelector('.count')!.textContent = String(n);
+      const marks = row.querySelector('.marks')!;
+      const d = strokes.slice(0, ((n - 1) % 5) + 1).join('');
+      if (n % 5 === 1) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 28 22');
+        svg.append(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+        marks.append(svg);
+      }
+      marks.lastElementChild!.firstElementChild!.setAttribute('d', d);
+      said.textContent = `Measured ${key}. Tally: 00, ${counts['00']}; 11, ${counts['11']}.`;
+    });
+  }
+</script>

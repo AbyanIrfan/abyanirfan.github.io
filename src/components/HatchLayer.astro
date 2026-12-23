@@ -1,0 +1,222 @@
+---
+/**
+ * The page's grid, plus pencil squares that follow the pointer and fade.
+ * One layer for the whole page: above panel backgrounds, below all content.
+ */
+---
+
+<div class="hatch-layer" aria-hidden="true" data-hatch-layer></div>
+
+<style is:global>
+  .hatch-layer {
+    --cell: 32px;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 -1px / var(--cell) var(--cell),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px 0 / var(--cell) var(--cell);
+  }
+  .hatch-layer svg {
+    position: absolute;
+    width: var(--cell);
+    height: var(--cell);
+    opacity: var(--strength);
+    fill: none;
+    stroke: var(--blue-pencil);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    --strength: 0.4;
+  }
+  .hatch-layer .red {
+    stroke: var(--red-pencil);
+  }
+  /* Behind text, drawings and screenshots. */
+  .hatch-layer .faint {
+    --strength: 0.12;
+  }
+  .hatch-layer path {
+    stroke-dasharray: 1;
+  }
+  .hatch-layer .fades {
+    animation: hatch-fade 1.8s ease-out forwards;
+  }
+  .hatch-layer .fades path,
+  .hatch-layer .draws path {
+    animation: hatch-draw 0.45s ease-out backwards;
+    animation-delay: inherit;
+  }
+  .hatch-layer.paused * {
+    animation-play-state: paused;
+  }
+  @keyframes hatch-fade {
+    0%,
+    25% {
+      opacity: var(--strength);
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes hatch-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+</style>
+
+<script>
+  import { shade } from '../lib/sketch';
+
+  const CELL = 32;
+  const MAX_FADING = 90;
+  const SVG = 'http://www.w3.org/2000/svg';
+  const layer = document.querySelector<HTMLElement>('[data-hatch-layer]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const noHover = matchMedia('(hover: none)');
+
+  const key = (col: number, row: number) => `${col},${row}`;
+  const fading = new Set<string>();
+  let covered = new Set<string>();
+  let boxes: { left: number; top: number; right: number; bottom: number }[] = [];
+
+  /** Notes which cells sit behind text, drawings, screenshots or controls. */
+  const survey = () => {
+    const next = new Set<string>();
+    boxes = [];
+    const cover = (r: DOMRect) => {
+      if (!r.width || !r.height) return;
+      const left = r.left + scrollX;
+      const top = r.top + scrollY;
+      boxes.push({ left, top, right: left + r.width, bottom: top + r.height });
+      for (let c = Math.floor((left - 3) / CELL); c <= Math.floor((left + r.width + 3) / CELL); c++)
+        for (let w = Math.floor((top - 1) / CELL); w <= Math.floor((top + r.height + 1) / CELL); w++) next.add(key(c, w));
+    };
+    document
+      .querySelectorAll('.plot, .frame, main svg, main img, button, input')
+      .forEach((el) => cover(el.getBoundingClientRect()));
+    const range = document.createRange();
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const parent = walk.currentNode.parentElement;
+      if (!parent || !walk.currentNode.textContent?.trim() || parent.closest('script, style, noscript, svg, .plot, h1')) continue;
+      range.selectNodeContents(walk.currentNode);
+      for (const r of range.getClientRects()) cover(r);
+    }
+    covered = next;
+    layer.querySelectorAll<SVGElement>('svg').forEach((s) => s.classList.toggle('faint', covered.has(s.dataset.cell!)));
+  };
+
+  const add = (col: number, row: number, mode: string, delay = 0) => {
+    if (col < 0 || row < 0 || (col + 1) * CELL > layer.clientWidth || (row + 1) * CELL > layer.clientHeight) return;
+    const svg = document.createElementNS(SVG, 'svg');
+    const path = document.createElementNS(SVG, 'path');
+    svg.setAttribute('viewBox', `0 0 ${CELL} ${CELL}`);
+    svg.dataset.cell = key(col, row);
+    svg.setAttribute('class', `${Math.random() < 0.5 ? 'red' : 'blue'} ${mode} ${covered.has(key(col, row)) ? 'faint' : ''}`);
+    svg.style.left = `${col * CELL}px`;
+    svg.style.top = `${row * CELL}px`;
+    if (delay) svg.style.animationDelay = `${delay}ms`;
+    path.setAttribute('d', shade(3, 3, CELL - 6, CELL - 6, 6, Math.random() * 1e6));
+    path.setAttribute('pathLength', '1');
+    svg.append(path);
+    layer.append(svg);
+    return svg;
+  };
+
+  /** Hatches the cell at a page position, and now and then a neighbour, then lets them fade. */
+  const touch = (x: number, y: number, spread: number) => {
+    const col = Math.floor(x / CELL);
+    const row = Math.floor(y / CELL);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const k = key(col + dx, row + dy);
+        if (fading.has(k) || fading.size >= MAX_FADING) continue;
+        if ((dx || dy) && Math.random() > spread) continue;
+        const svg = add(col + dx, row + dy, 'fades');
+        if (!svg) continue;
+        fading.add(k);
+        svg.addEventListener('animationend', (e) => {
+          if (e.target !== svg) return;
+          svg.remove();
+          fading.delete(k);
+        });
+      }
+    }
+  };
+
+  /** A few squares in the open space of a section. These stay. */
+  const decorate = (el: Element, mode: string) => {
+    const r = el.getBoundingClientRect();
+    const top = Math.max(0, Math.floor((r.top + scrollY - 48) / CELL));
+    const bottom = Math.floor((r.top + scrollY + Math.min(r.height, 900)) / CELL);
+    const cols = Math.floor(layer.clientWidth / CELL);
+    const open: [number, number][] = [];
+    for (let row = top; row < bottom; row++)
+      for (let col = 0; col < cols; col++) if (!covered.has(key(col, row))) open.push([col, row]);
+    for (let i = 0; i < 5 && open.length; i++) {
+      const [[col, row]] = open.splice(Math.floor(Math.random() * open.length), 1);
+      add(col, row, mode, i * 120);
+    }
+  };
+
+  const all = [...document.querySelectorAll('body > header, main section, main article')];
+  const sections = all.filter((el) => !all.some((other) => other !== el && el.contains(other)));
+  let watcher: IntersectionObserver | undefined;
+
+  const begin = () => {
+    watcher?.disconnect();
+    layer.replaceChildren();
+    fading.clear();
+    survey();
+    if (still.matches) {
+      sections.forEach((el) => decorate(el, ''));
+    } else if (noHover.matches) {
+      watcher = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            watcher!.unobserve(e.target);
+            decorate(e.target, 'draws');
+          }
+        },
+        { rootMargin: '0px 0px -15% 0px' },
+      );
+      sections.forEach((el) => watcher!.observe(el));
+    }
+  };
+
+  document.fonts.ready.then(() => {
+    begin();
+    still.addEventListener('change', begin);
+
+    let timer = 0;
+    new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = window.setTimeout(survey, 150);
+    }).observe(document.body);
+
+    let down: { x: number; y: number; at: number } | undefined;
+    addEventListener('pointermove', (e) => {
+      if (!still.matches && e.pointerType !== 'touch') touch(e.pageX, e.pageY, 0.12);
+    }, { passive: true });
+    addEventListener('pointerdown', (e) => {
+      down = e.pointerType === 'touch' ? { x: e.pageX, y: e.pageY, at: e.timeStamp } : undefined;
+    }, { passive: true });
+    // Scrolling cancels the pointer, so only real taps get here.
+    addEventListener('pointercancel', () => (down = undefined), { passive: true });
+    addEventListener('pointerup', (e) => {
+      if (!down || still.matches) return;
+      const tap = Math.hypot(e.pageX - down.x, e.pageY - down.y) < 10 && e.timeStamp - down.at < 500;
+      down = undefined;
+      const onControl = e.target instanceof Element && e.target.closest('a, button, input');
+      // The exact point, not its cell: gaps on phones are often narrower than a cell.
+      const empty = !boxes.some((b) => e.pageX >= b.left && e.pageX <= b.right && e.pageY >= b.top && e.pageY <= b.bottom);
+      if (tap && empty && !onControl) touch(e.pageX, e.pageY, 0.4);
+    }, { passive: true });
+    document.addEventListener('visibilitychange', () => layer.classList.toggle('paused', document.hidden));
+  });
+</script>

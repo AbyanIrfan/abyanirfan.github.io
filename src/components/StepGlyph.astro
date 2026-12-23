@@ -1,0 +1,96 @@
+---
+/** One small drawing per pipeline step, centred on 0,0 in a 72 unit box. */
+import { shade, shadeCircle } from '../lib/sketch';
+
+interface Props {
+  step: number;
+}
+const { step } = Astro.props;
+---
+
+<g class="glyph">
+  {step === 0 && (
+    <>
+      <rect class="paper" x="-30" y="-30" width="60" height="60" />
+      <path class="red" d={shade(-30, -30, 20, 20, 4, 3)} />
+      <path class="red" d={shade(-10, -10, 20, 20, 4, 5)} />
+      <path class="red" d={shade(10, 10, 20, 20, 4, 8)} />
+      <path class="blue" d={shade(10, -30, 20, 20, 4, 13)} />
+      <path class="blue" d={shade(-30, 10, 20, 20, 4, 21)} />
+      <path d="M-30-30H30V30H-30ZM-10-30V30M10-30V30M-30-10H30M-30 10H30" />
+    </>
+  )}
+  {step === 1 && (
+    <>
+      <path class="paper" d="M-28-34H14V30H-28Z" />
+      <path d="M-20-22H6M-20-12H6M-20-2H-6M-20 8H-8M-20 18H-6" />
+      <circle class="paper" cx="13" cy="8" r="17" />
+      <path class="blue" d={shadeCircle(13, 8, 15, 4.5, 4)} />
+      <circle cx="13" cy="8" r="17" />
+      <path class="heavy" d="M25 20L36 32" />
+    </>
+  )}
+  {step === 2 && (
+    <>
+      <path class="paper" d="M-28-34H28V34H-28Z" />
+      <path d="M-2-20H20M-2 0H20M-2 20H14" />
+      <path class="blue heavy" d="M-20-20L-15-14L-7-27" />
+      <path class="red heavy" d="M-19-6L-8 6M-8-6L-19 6" />
+      <path d="M-18 15C-17 10-8 11-9 17C-10 20-14 20-14 24M-14 28V28.5" />
+    </>
+  )}
+  {step === 3 && (
+    <>
+      <rect class="blank" x="-34" y="-32" width="68" height="64" />
+      <path class="red heavy" d="M-24-20L22-24M22-24L26 18" />
+      <path class="blue heavy" d="M-24-20L-18 22M-18 22L26 18M-24-20L26 18" />
+      <circle class="paper" cx="-24" cy="-20" r="8" />
+      <circle class="paper" cx="22" cy="-24" r="8" />
+      <circle class="paper" cx="26" cy="18" r="8" />
+      <circle class="paper" cx="-18" cy="22" r="8" />
+    </>
+  )}
+  {step === 4 && (
+    <>
+      <rect class="blank" x="-37" y="-34" width="74" height="68" />
+      <path d="M-37-22H37M-37 0H37M-37 22H37" />
+      <rect class="paper" x="-28" y="-30" width="16" height="16" />
+      <rect class="paper" x="-28" y="-8" width="16" height="16" />
+      <rect class="paper" x="-28" y="14" width="16" height="16" />
+      <path d="M0-22V0M12 0V22" />
+      <circle class="dot" cx="0" cy="-22" r="4" /><circle class="dot" cx="0" cy="0" r="4" />
+      <circle class="dot" cx="12" cy="0" r="4" /><circle class="dot" cx="12" cy="22" r="4" />
+      <rect class="paper" x="20" y="-30" width="13" height="38" />
+      <path class="blue" d={shade(20, -30, 13, 38, 4, 9)} />
+    </>
+  )}
+  {step === 5 && (
+    <>
+      <circle class="paper" cx="0" cy="0" r="32" />
+      <path class="blue" d={shadeCircle(0, 0, 15, 4.5, 6)} />
+      <path d="M-18 18L-22 22M-25 0H-30M-18-18L-22-22M0-25V-30M18-18L22-22M25 0H30M18 18L22 22" />
+      <circle cx="0" cy="0" r="16" />
+      <path class="heavy" d="M0 0L15-17" />
+    </>
+  )}
+  {step === 6 && (
+    <>
+      <rect class="blank" x="-35" y="-32" width="70" height="64" />
+      <path class="paper" d="M-34 4H34V26H-34Z" />
+      <path d="M-26 4V13M-17 4V10M-8 4V13M1 4V10M10 4V13M19 4V10M28 4V13" />
+      <path class="red heavy" d="M-8-26V-4M-14-11L-8-3L-2-11" />
+      <path class="blue heavy" d="M12-26V-4M6-11L12-3L18-11" />
+    </>
+  )}
+  {step === 7 && (
+    <>
+      <path class="paper" d="M-28-34H16L28-22V34H-28Z" />
+      <path d="M16-34V-22H28" />
+      <path d="M-20-16H8M-20-4H20" />
+      <rect class="paper" x="-14" y="-21" width="10" height="10" />
+      <circle class="dot" cx="4" cy="-16" r="3" /><circle class="dot" cx="4" cy="-4" r="3" />
+      <path d="M4-16V-4" />
+      <path d="M-20 10H20M-20 18H20M-20 26H4" />
+    </>
+  )}
+</g>

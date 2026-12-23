@@ -1,16 +1,47 @@
+/* Dark is the default: a midnight blueprint. */
 :root {
-  --pad: #e4eddc;
-  --pad-line: #c3d3ba;
-  --ink: #1b2a4e;
-  /* Pencils sit just under 4.5:1 on the pad: use for strokes and fills, not small text. */
-  --red-pencil: #c2384d;
-  --blue-pencil: #2b74a8;
+  color-scheme: dark;
+  --pad: #131d36;
+  --panel: #1b2848;
+  --pad-line: #26355a;
+  --grid: rgb(228 237 220 / 0.05);
+  --ink: #e4eddc;
+  --muted: #a9b8c9;
+  --red-pencil: #f2808c;
+  --blue-pencil: #7cc0ea;
+  --wash: 0.4;
+  --action: #7cc0ea;
+  --on-action: #131d36;
+  /* Pencil hatching for button hover, drawn as a repeating tile. */
+  --hatch-action: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23131d36' stroke-opacity='0.22' stroke-width='2'%3E%3Cpath d='M-2 10Q3.4 5 10-2M-2 18Q8.6 8.4 18-2M6 18Q12.6 12.4 18 6'/%3E%3C/svg%3E");
+  --hatch-plain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237cc0ea' stroke-opacity='0.3' stroke-width='2'%3E%3Cpath d='M-2 10Q3.4 5 10-2M-2 18Q8.6 8.4 18-2M6 18Q12.6 12.4 18 6'/%3E%3C/svg%3E");
+
+  /* Only for the marker that travels through the pipeline. */
   --marker: #f4cb45;
+  --radius: 12px;
 
   --sans: 'Familjen Grotesk Variable', system-ui, sans-serif;
   --serif: 'Literata Variable', Georgia, serif;
   --measure: 62ch;
   --gutter: clamp(1.25rem, 5vw, 3rem);
+}
+
+/* Light: the computation pad. */
+[data-theme='light'] {
+  color-scheme: light;
+  --pad: #e4eddc;
+  --panel: #e4eddc;
+  --pad-line: #c3d3ba;
+  --grid: rgb(27 42 78 / 0.08);
+  --ink: #1b2a4e;
+  --muted: #1b2a4e;
+  /* These pencils sit just under 4.5:1 on the pad: use for strokes and fills, not small text. */
+  --red-pencil: #c2384d;
+  --blue-pencil: #2b74a8;
+  --wash: 0.55;
+  --action: #2b74a8;
+  --on-action: #ffffff;
+  --hatch-plain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%232b74a8' stroke-opacity='0.3' stroke-width='2'%3E%3Cpath d='M-2 10Q3.4 5 10-2M-2 18Q8.6 8.4 18-2M6 18Q12.6 12.4 18 6'/%3E%3C/svg%3E");
 }
 
 *,
@@ -24,6 +55,10 @@ html {
 }
 
 body {
+  /* What a drawing sits on; shapes that hide lines behind them fill with this. */
+  --surface: var(--pad);
+  position: relative;
+  min-height: 100vh;
   margin: 0;
   background: var(--pad);
   color: var(--ink);
@@ -82,6 +117,51 @@ a:hover {
   padding-inline: var(--gutter);
 }
 
+.btn {
+  min-height: 2.75rem;
+  padding: 0.6rem 1.25rem;
+  border: 2px solid var(--action);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 1rem / 1.2 var(--sans);
+  cursor: pointer;
+}
+
+.btn.main,
+.btn[aria-pressed='true'] {
+  background-color: var(--action);
+  color: var(--on-action);
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    background-image: var(--hatch-plain);
+  }
+
+  .btn.main:hover,
+  .btn[aria-pressed='true']:hover {
+    background-image: var(--hatch-action);
+  }
+}
+
+.btn:active {
+  transform: translateY(2px);
+}
+
+html:not(.js) .needs-js {
+  display: none;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skip {
   position: absolute;
   left: -999px;
@@ -90,6 +170,7 @@ a:hover {
 .skip:focus {
   left: 1rem;
   top: 1rem;
+  z-index: 2;
   padding: 0.5rem 0.75rem;
   background: var(--pad);
 }

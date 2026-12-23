@@ -1,0 +1,54 @@
+---
+import { circuitAt, labels, links, wires } from '../lib/noisy-circuit';
+
+interface Props {
+  level: number;
+}
+const { level } = Astro.props;
+const c = circuitAt(level);
+---
+
+<svg viewBox="0 0 440 190" role="img" aria-label={`QAOA circuit on three qubits: ${labels[level]}`} data-circuit>
+  {c.wires.map((d) => <path data-line d={d} />)}
+  {c.links.map((d) => <path data-line d={d} />)}
+  {links.flatMap((l) => [l.from, l.to].map((w) => <circle cx={l.x} cy={wires[w]} r="5" />))}
+  {c.smudges.map((s) => (
+    <path class="smudge" data-smudge d={s.d} pathLength="1"
+      style={`stroke-dashoffset:${1 - s.drawn};opacity:${s.drawn ? 1 : 0}`} />
+  ))}
+  {c.gates.map((t, i) => (
+    <g data-gate transform={t}>
+      {i < 3 && <><rect x="-17" y="-17" width="34" height="34" /><text y="6">H</text></>}
+      {i >= 3 && i < 6 && <><rect x="-20" y="-17" width="40" height="34" /><text y="6">Rx</text></>}
+      {i >= 6 && <><rect x="-20" y="-17" width="40" height="34" /><path d="M-12 8A12 12 0 0 1 12 8M0 8L9-9" /></>}
+    </g>
+  ))}
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  rect {
+    fill: var(--surface);
+  }
+  circle {
+    fill: var(--ink);
+  }
+  .smudge {
+    stroke: var(--red-pencil);
+    stroke-width: 2.5;
+    stroke-dasharray: 1;
+  }
+  text {
+    fill: var(--ink);
+    stroke: none;
+    font: 600 18px var(--sans);
+    text-anchor: middle;
+  }
+</style>

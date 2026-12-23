@@ -1,0 +1,27 @@
+<button type="button" class="btn needs-js" data-theme-toggle>
+  <span class="to-light">Light theme</span>
+  <span class="to-dark">Dark theme</span>
+</button>
+
+<style>
+  :global([data-theme='light']) .to-light,
+  :global([data-theme='dark']) .to-dark {
+    display: none;
+  }
+</style>
+
+<script>
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', next === 'dark' ? '#131D36' : '#E4EDDC');
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // Storage can be blocked; the choice then lasts for this page only.
+    }
+  });
+</script>

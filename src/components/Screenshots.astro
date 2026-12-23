@@ -1,0 +1,129 @@
+---
+const shots = [
+  {
+    src: '/images/reviewtube-write-review.png',
+    label: 'Write a review',
+    alt: "ReviewTube's Write a Review page: a selected jazz video, a five-star rating, a written review and a Post Review button.",
+    w: 1322,
+    h: 615,
+    kind: 'page',
+    x: 258,
+  },
+  {
+    src: '/images/reviewtube-search-channels.png',
+    label: 'Search channels',
+    alt: "ReviewTube's search page with the Channels tab selected and a list of jazz channels, each with a Review channel button.",
+    w: 1304,
+    h: 615,
+    kind: 'page',
+    x: 254,
+  },
+  {
+    src: '/images/reviewtube-login.png',
+    label: 'Log in',
+    alt: "ReviewTube's login form with email, password, Remember me and a Sign In button.",
+    w: 520,
+    h: 470,
+    kind: 'form',
+    x: 0,
+  },
+];
+---
+
+<div class="shots" data-shots>
+  <div class="frame">
+    {shots.map((s, i) => (
+      <img src={s.src} width={s.w} height={s.h} alt={s.alt} loading="lazy" class={s.kind}
+        style={`--w:${s.w};--x:${s.x}`} hidden={i > 0} />
+    ))}
+  </div>
+  <div class="pick needs-js" role="group" aria-label="ReviewTube screenshots">
+    {shots.map((s, i) => (
+      <button type="button" class="btn" aria-pressed={i === 0 ? 'true' : 'false'}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" /><path d="M6 10.5L9 13.5L14.5 6.5" /></svg>
+        {s.label}
+      </button>
+    ))}
+  </div>
+</div>
+
+<style>
+  .frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1322 / 615;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    background: #0f0f0f;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  img[hidden] {
+    display: none;
+  }
+  .pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn svg {
+    width: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* The selected button gets a tick as well as the fill. */
+  .btn path {
+    visibility: hidden;
+  }
+  .btn[aria-pressed='true'] path {
+    visibility: visible;
+  }
+  /* Phones: show part of the page at a readable size instead of shrinking all of it. */
+  @media (max-width: 47.99rem) {
+    .frame {
+      aspect-ratio: auto;
+      height: 20.5rem;
+    }
+    img {
+      inset: 0 auto auto 0;
+      max-width: none;
+      height: auto;
+    }
+    .page {
+      width: calc(var(--w) * 0.76px);
+      left: calc(var(--x) * -0.76px);
+    }
+    .form {
+      top: -1.5rem;
+      left: 50%;
+      width: 410px;
+      transform: translateX(-50%);
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector('[data-shots]');
+  const images = root?.querySelectorAll('img');
+  const buttons = root?.querySelectorAll('button');
+  buttons?.forEach((button, i) =>
+    button.addEventListener('click', () => {
+      images?.forEach((img, k) => (img.hidden = k !== i));
+      buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    }),
+  );
+</script>

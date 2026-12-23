@@ -2,6 +2,7 @@
 import '@fontsource-variable/familjen-grotesk';
 import '@fontsource-variable/literata';
 import '../styles/global.css';
+import HatchLayer from '../components/HatchLayer.astro';
 
 interface Props {
   title: string;
@@ -13,7 +14,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -21,7 +22,20 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#E4EDDC" />
+    <meta name="theme-color" content="#131D36" />
+    <script is:inline>
+      // Runs before first paint, so a saved light theme never flashes dark.
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          if (localStorage.getItem('theme') === 'light') {
+            root.dataset.theme = 'light';
+            document.querySelector('meta[name="theme-color"]').content = '#E4EDDC';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -30,5 +44,6 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <slot />
+    <HatchLayer />
   </body>
 </html>

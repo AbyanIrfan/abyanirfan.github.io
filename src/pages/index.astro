@@ -1,13 +1,442 @@
 ---
+import BellDrawing from '../components/BellDrawing.astro';
+import NoiseDrawing from '../components/NoiseDrawing.astro';
+import PipelineDrawing from '../components/PipelineDrawing.astro';
+import Screenshots from '../components/Screenshots.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import Base from '../layouts/Base.astro';
+
+const links = [
+  { href: '/Abyan_Irfan_Resume.pdf', text: 'Resume (PDF)' },
+  { href: 'https://github.com/AbyanIrfan', text: 'GitHub' },
+  { href: 'https://www.linkedin.com/in/abyan-irfan-b55b4a229', text: 'LinkedIn' },
+  { href: 'mailto:abyankirfan@gmail.com', text: 'abyankirfan@gmail.com' },
+];
+
+const roles = [
+  {
+    when: 'January 2025 to present',
+    what: 'Graduate Research Assistant',
+    note: 'Quantum optimization research with Dr. Chansu Yu.',
+  },
+  {
+    when: 'May 2025 to present',
+    what: 'Teaching Assistant and Assistant Developer',
+    note: 'Quantum Computing Micro-credentials.',
+  },
+  {
+    when: 'May to December 2024',
+    what: 'Undergraduate Research Assistant',
+    note: "Built a web platform giving students access to the Cleveland Clinic's quantum computing resources.",
+  },
+  {
+    when: 'August 2022 to May 2024',
+    what: 'Teaching Assistant, ESC 120',
+    note: 'Arduino, AutoCAD, SolidWorks, 3D printing and laser cutting.',
+  },
+];
 ---
 
 <Base
-  title="Abyan Khabir Irfan"
-  description="Software engineer working on quantum optimization and agentic AI."
+  title="Abyan Khabir Irfan, software engineer in quantum optimization and agentic AI"
+  description="Abyan Khabir Irfan builds software that runs quantum experiments, and AI pipelines that help design them. Projects, research, experience and resume."
 >
-  <main id="main" class="wrap">
+  <header class="hero">
+    <div class="wrap">
+    <div class="bar">
+    <nav aria-label="Sections">
+      <a href="#projects">Projects</a>
+      <a href="#research">Research</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <ThemeToggle />
+    </div>
     <h1>Abyan Khabir Irfan</h1>
-    <p>Software engineer working on quantum optimization and agentic AI</p>
+    <div class="intro">
+      <p class="headline">Software engineer working on quantum optimization and agentic AI</p>
+      <div>
+        <p>
+          I build software that runs quantum experiments, and AI pipelines that help design them. At
+          Cleveland State I research quantum optimization with Dr. Chansu Yu, and I help teach the
+          university's quantum computing micro-credentials. I also build full-stack web apps, and I'm
+          looking for full-time roles in software, AI or quantum.
+        </p>
+        <ul class="links">
+          {links.map((l) => <li><a href={l.href}>{l.text}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section id="projects" aria-labelledby="projects-h">
+      <h2 id="projects-h">Selected projects</h2>
+
+      <article class="agentic">
+        <div class="split">
+          <h3>Agentic QAOA pipeline</h3>
+          <div class="text">
+            <p>
+              Eight steps that take a portfolio problem from a literature search to a tested quantum
+              circuit and a written report.
+            </p>
+            <p>
+              It found the best portfolio on test problems with 5 to 10 assets (approximation ratio
+              1.0). The problems were small and the best answers were known.
+            </p>
+          </div>
+        </div>
+        <div class="plot"><PipelineDrawing /></div>
+        <div class="foot">
+          <p>June 2026 to present</p>
+          <p>Python, LangGraph, Qiskit, Claude, GPT and Gemini APIs, RAG</p>
+          <p>
+            <a href="https://github.com/AbyanIrfan/agentic_qaoa_portfolio_optimization">Code on GitHub</a>
+          </p>
+        </div>
+      </article>
+
+      <article class="hardware">
+        <div class="text">
+          <h3>QAOA on simulators and IBM hardware</h3>
+          <p>
+            How QAOA for MaxCut holds up from ideal simulation to noisy simulation to real IBM devices.
+          </p>
+          <p>
+            I compared four error-suppression options: XY4 dynamical decoupling, Pauli twirling, IBM
+            runtime settings and Q-CTRL Fire Opal.
+          </p>
+          <div class="meta">
+            <p>January to September 2025, with Dr. Chansu Yu</p>
+            <p>Qiskit, Qiskit Aer, IBM Quantum, Fire Opal, Python</p>
+            <p><a href="https://arxiv.org/abs/2509.24213">Paper on arXiv</a></p>
+          </div>
+        </div>
+        <figure>
+          <NoiseDrawing />
+          <figcaption>Same circuit, three places to run it. The sketch gets messier the closer you get to real hardware.</figcaption>
+        </figure>
+      </article>
+
+      <article class="teaching">
+        <div class="text">
+          <h3>Quantum computing micro-credentials</h3>
+          <p>
+            I co-developed two micro-credentials with Dr. Yu's group, including the Qiskit labs, and
+            helped learners in live sessions debug circuits and run them on IBM Quantum hardware.
+          </p>
+          <p>
+            Received CSU's Excellent Achievement Award for Graduate Teaching Assistant.
+          </p>
+          <div class="meta"><p>May 2025 to present</p></div>
+        </div>
+        <figure>
+          <BellDrawing />
+          <figcaption>A Bell state: two qubits that always agree when measured.</figcaption>
+        </figure>
+      </article>
+
+      <article class="reviewtube">
+        <div class="split">
+          <h3>ReviewTube</h3>
+          <div class="text">
+            <p>
+              Think Letterboxd, but for YouTube. A team app combining YouTube search with reviews, comments, likes and friends. As frontend
+              lead I built the login, signup, home, search, review and profile pages, and connected
+              reviews, likes and friends to the backend.
+            </p>
+            <div class="meta">
+              <p>September to December 2025</p>
+              <p>React, Node.js, Express, MongoDB, YouTube API</p>
+              <p><a href="https://github.com/csmcguan/ReviewTube">Code on GitHub</a> (team project)</p>
+            </div>
+          </div>
+        </div>
+        <Screenshots />
+      </article>
+    </section>
+
+    <section id="research" class="ruled" aria-labelledby="research-h">
+      <h2 id="research-h">Research</h2>
+      <ul class="entries">
+        <li>
+          <p class="when">Thesis, defended October 2026</p>
+          <div>
+            <h3>
+              Covariance-Based Truncated Quantum Approximate Optimization Algorithm for Portfolio
+              Optimization Automated with Agentic AI
+            </h3>
+            <p>
+              Reduces circuit depth for constrained portfolio optimization, tested in noiseless and noisy
+              simulation, with hardware runs on ibm_kingston. Advisor: Dr. Chansu Yu.
+            </p>
+          </div>
+        </li>
+        <li>
+          <p class="when">Paper, 2025</p>
+          <div>
+            <h3>
+              <a href="https://arxiv.org/abs/2509.24213">
+                Quantum Approximate Optimization Algorithm: Performance on Simulators and Quantum Hardware
+              </a>
+            </h3>
+            <p>A. K. Irfan and C. Yu, arXiv:2509.24213.</p>
+          </div>
+        </li>
+        <li>
+          <p class="when">Under review</p>
+          <div><p>Paper on circuit reduction for quantum optimization.</p></div>
+        </li>
+      </ul>
+    </section>
+
+    <section id="experience" class="ruled" aria-labelledby="experience-h">
+      <h2 id="experience-h">Experience and education</h2>
+      <div>
+        <p class="place">Cleveland State University</p>
+        <ul class="entries">
+          {roles.map((r) => (
+            <li>
+              <p class="when">{r.when}</p>
+              <div><h3>{r.what}</h3><p>{r.note}</p></div>
+            </li>
+          ))}
+          <li>
+            <p class="when">Thesis defended October 2026; degree conferral pending</p>
+            <div>
+              <h3>MS Software Engineering</h3>
+              <p>Focus in quantum computing. GPA 4.0.</p>
+            </div>
+          </li>
+          <li>
+            <p class="when">December 2024</p>
+            <div>
+              <h3>BS Computer Engineering</h3>
+              <p>Minors in Computer Science and Mathematics. GPA 3.92.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="contact" class="ruled" aria-labelledby="contact-h">
+      <h2 id="contact-h">Contact</h2>
+      <div>
+        <p class="mail"><a href="mailto:abyankirfan@gmail.com">abyankirfan@gmail.com</a></p>
+        <p>I'm in Cleveland, Ohio, and looking for full-time roles in software, AI or quantum.</p>
+        <ul class="links">
+          {links.slice(0, 3).map((l) => <li><a href={l.href}>{l.text}</a></li>)}
+        </ul>
+      </div>
+    </section>
   </main>
 </Base>
+
+<style>
+  .hero {
+    padding-bottom: 3rem;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1rem;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem clamp(1rem, 3vw, 1.5rem);
+    font-family: var(--sans);
+  }
+  nav a {
+    padding-block: 0.25rem;
+    text-decoration: none;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+
+  h1 {
+    margin-top: clamp(2rem, 7vw, 5rem);
+    font-size: clamp(3rem, 10.2vw, 7.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+  }
+  .intro,
+  .split {
+    display: grid;
+    gap: 1.25rem 3rem;
+  }
+  .intro {
+    margin-top: clamp(1.5rem, 4vw, 3rem);
+  }
+  .headline {
+    font: 500 clamp(1.4rem, 2.6vw, 1.9rem) / 1.2 var(--sans);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+    margin-top: 1.25rem;
+    font-family: var(--sans);
+    font-weight: 600;
+  }
+  .links a {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+
+  section {
+    margin-top: clamp(5rem, 11vw, 8.5rem);
+    scroll-margin-top: 1.5rem;
+  }
+  h2 {
+    font-size: 1.5rem;
+  }
+  article {
+    margin-top: clamp(5rem, 11vw, 8.5rem);
+  }
+  h2 + article {
+    margin-top: 2rem;
+  }
+  article h3 {
+    font-size: clamp(2rem, 4.4vw, 3.25rem);
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+  }
+  .text {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .meta,
+  .foot,
+  figcaption,
+  .when,
+  .place {
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .meta {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    margin-top: 1rem;
+  }
+
+  .plot {
+    --surface: var(--panel);
+    margin-top: 2rem;
+    padding: 1rem;
+    position: relative;
+    border: 1px solid var(--pad-line);
+    border-radius: var(--radius);
+    overflow: clip;
+  }
+  /* Under the shared grid layer, so the grid and pencil squares show on the panel too. */
+  .plot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: var(--panel);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2.5rem;
+    margin-top: 1rem;
+  }
+
+  .hardware,
+  .teaching {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .reviewtube {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .text h3 {
+    margin-bottom: 0.5rem;
+  }
+
+  .ruled {
+    display: grid;
+    gap: 1.5rem 3rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--ink);
+  }
+  .entries {
+    display: grid;
+    gap: 2rem;
+  }
+  .entries li {
+    display: grid;
+    gap: 0.35rem 2rem;
+  }
+  .entries h3 {
+    margin-bottom: 0.35rem;
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+  .place {
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+  }
+  .mail {
+    margin-bottom: 1rem;
+    font: 600 clamp(1.5rem, 4.6vw, 2.75rem) / 1.1 var(--sans);
+    letter-spacing: -0.02em;
+  }
+  #contact {
+    padding-bottom: 6rem;
+  }
+
+  @media (min-width: 48rem) {
+    .intro,
+    .split {
+      grid-template-columns: 5fr 7fr;
+    }
+    .hardware {
+      grid-template-columns: 5fr 8fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .teaching {
+      grid-template-columns: 6fr 5fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .teaching figure,
+    .reviewtube :global(.shots) {
+      order: -1;
+    }
+    .entries li {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+  @media (max-width: 58rem) {
+    .plot {
+      max-width: 26rem;
+    }
+  }
+  @media (min-width: 62rem) {
+    .ruled {
+      grid-template-columns: 14rem 1fr;
+    }
+  }
+</style>
