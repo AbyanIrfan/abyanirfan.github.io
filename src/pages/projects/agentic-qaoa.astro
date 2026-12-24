@@ -1,9 +1,11 @@
 ---
+import ProjectEnd from '../../components/ProjectEnd.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import StepGlyph from '../../components/StepGlyph.astro';
 import { steps } from '../../data/pipeline';
 import Base from '../../layouts/Base.astro';
 import { shade } from '../../lib/sketch';
+import '../../styles/project.css';
 
 const slug = (name: string) => name.toLowerCase().replace(/ /g, '-');
 const loop: Record<number, string> = { 4: 'loop-end', 5: 'loop-mid', 6: 'loop-start' };
@@ -26,27 +28,27 @@ const bitstrings = Array.from({ length: 64 }, (_, n) => ({
   title="Agentic QAOA pipeline, by Abyan Khabir Irfan"
   description="Eight steps that take a portfolio problem from a literature search to a tested quantum circuit and a written report, and what went wrong while building them."
 >
-  <header class="wrap">
+  <header class="wrap project">
     <SiteHeader />
     <h1>Agentic QAOA pipeline</h1>
     <div class="opening">
       <div class="lead">
-        <h2>The problem</h2>
-        <p>
+        <h2 class="small-title">The problem</h2>
+        <p class="big-text">
           Pick a few assets from a longer list. You want high returns, but assets that rise and fall
           together add risk. With six assets you can check every option. The number of options explodes
           as you add more, which is why people study methods like QAOA.
         </p>
       </div>
       <div>
-        <h2>What I built</h2>
+        <h2 class="small-title">What I built</h2>
         <p>
           Eight steps that take a portfolio problem from a literature search to a tested quantum circuit
           and a written report.
         </p>
       </div>
       <div>
-        <h2>The result</h2>
+        <h2 class="small-title">The result</h2>
         <p>
           It found the best portfolio on test problems with 5 to 10 assets (approximation ratio 1.0). The
           problems were small and the best answers were known.
@@ -55,7 +57,7 @@ const bitstrings = Array.from({ length: 64 }, (_, n) => ({
     </div>
   </header>
 
-  <main id="main" class="wrap">
+  <main id="main" class="wrap project">
     <section aria-labelledby="steps-h">
       <h2 id="steps-h" class="title">How it works, step by step</h2>
       <p class="under">
@@ -246,24 +248,16 @@ const bitstrings = Array.from({ length: 64 }, (_, n) => ({
       </article>
     </section>
 
-    <section class="end" aria-labelledby="end-h">
-      <h2 id="end-h" class="title">Stack and code</h2>
-      <div>
-        <p>
-          Python 3.13, LangGraph, Qiskit, Claude, GPT and Gemini APIs, Semantic Scholar API, RAG and uv.
-        </p>
-        <p>June 2026 to present.</p>
-        <p>
-          <a href="https://github.com/AbyanIrfan/agentic_qaoa_portfolio_optimization">Code on GitHub</a>{' '}
-          (Apache-2.0)
-        </p>
-      </div>
-    </section>
-
-    <nav class="next" aria-label="Next project">
-      <p>Next project</p>
-      <a href="/#qaoa-hardware">QAOA on simulators and IBM hardware</a>
-    </nav>
+    <ProjectEnd
+      stack="Python 3.13, LangGraph, Qiskit, Claude, GPT and Gemini APIs, Semantic Scholar API, RAG and uv."
+      dates="June 2026 to present."
+      link={{
+        href: 'https://github.com/AbyanIrfan/agentic_qaoa_portfolio_optimization',
+        text: 'Code on GitHub',
+        note: 'Apache-2.0',
+      }}
+      next={{ href: '/projects/qaoa-hardware', text: 'QAOA on simulators and IBM hardware' }}
+    />
   </main>
 </Base>
 
@@ -281,35 +275,10 @@ const bitstrings = Array.from({ length: 64 }, (_, n) => ({
 </script>
 
 <style>
-  h1 {
-    margin-top: clamp(1.5rem, 5vw, 4rem);
-    font-size: clamp(2.6rem, 8vw, 6rem);
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-  }
   .opening {
     display: grid;
     gap: 2rem 3rem;
     margin-top: clamp(2rem, 5vw, 3.5rem);
-  }
-  .opening h2 {
-    margin-bottom: 0.5rem;
-    font-size: 1.25rem;
-  }
-  .lead p {
-    font-size: clamp(1.15rem, 1.9vw, 1.35rem);
-    line-height: 1.5;
-  }
-
-  section {
-    margin-top: clamp(4.5rem, 10vw, 8rem);
-  }
-  .title {
-    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
-    letter-spacing: -0.02em;
-  }
-  .under {
-    margin-top: 1rem;
   }
 
   .steps {
@@ -400,18 +369,6 @@ const bitstrings = Array.from({ length: 64 }, (_, n) => ({
   .self {
     margin-left: 5.75rem;
   }
-  dl {
-    display: grid;
-    gap: 1rem;
-    margin-block: 0;
-  }
-  dt {
-    font: 600 1rem / 1.4 var(--sans);
-  }
-  dd {
-    max-width: var(--measure);
-    margin: 0;
-  }
   .self {
     display: inline-block;
     margin-block: 0.75rem 1.25rem;
@@ -426,40 +383,13 @@ const bitstrings = Array.from({ length: 64 }, (_, n) => ({
   .title + article {
     margin-top: 2.5rem;
   }
-  h3 {
-    max-width: 18ch;
-    margin-bottom: 1.5rem;
-    font-size: clamp(1.75rem, 3.8vw, 2.75rem);
-    letter-spacing: -0.02em;
-    line-height: 1.05;
-  }
   .stories dl {
     gap: 1.25rem 3rem;
-  }
-  figure {
-    margin: 0;
   }
   figure.big {
     margin-top: 2.5rem;
   }
-  figcaption {
-    max-width: var(--measure);
-    margin-top: 1rem;
-    color: var(--muted);
-    font: 1rem / 1.45 var(--sans);
-  }
-  figure svg {
-    width: 100%;
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
   figure text {
-    fill: var(--ink);
-    stroke: none;
-    font: 600 18px var(--sans);
     text-anchor: middle;
   }
   .big svg {
@@ -493,28 +423,6 @@ const bitstrings = Array.from({ length: 64 }, (_, n) => ({
     font-size: 1.25rem;
   }
 
-  .end {
-    display: grid;
-    gap: 1.25rem 3rem;
-    padding-top: 1.5rem;
-    border-top: 2px solid var(--ink);
-  }
-  .end p + p {
-    margin-top: 0.5rem;
-  }
-  .next {
-    margin-top: clamp(4rem, 9vw, 7rem);
-    padding-bottom: 6rem;
-    font-family: var(--sans);
-  }
-  .next a {
-    display: inline-block;
-    margin-top: 0.35rem;
-    font-size: clamp(1.75rem, 3.8vw, 2.75rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
 
   @media (max-width: 35.99rem) {
     .icon {
@@ -555,9 +463,6 @@ const bitstrings = Array.from({ length: 64 }, (_, n) => ({
     }
     .models {
       grid-template-columns: 1fr 1fr;
-    }
-    .end {
-      grid-template-columns: 5fr 7fr;
     }
   }
   @media (min-width: 62rem) {

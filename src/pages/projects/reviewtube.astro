@@ -1,0 +1,125 @@
+---
+import ProjectEnd from '../../components/ProjectEnd.astro';
+import Screenshots from '../../components/Screenshots.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import Base from '../../layouts/Base.astro';
+import '../../styles/project.css';
+
+const pages = ['Login', 'Signup', 'Home', 'Search', 'Review', 'Profile'];
+---
+
+<Base
+  title="ReviewTube, by Abyan Khabir Irfan"
+  description="A team app combining YouTube search with reviews, comments, likes and friends. Abyan Khabir Irfan was the frontend lead."
+>
+  <header class="wrap project">
+    <SiteHeader />
+    <h1>ReviewTube</h1>
+    <p class="big-text lead">
+      Think Letterboxd, but for YouTube. A team app combining YouTube search with reviews, comments, likes
+      and friends. I was the frontend lead on a team of three.
+    </p>
+  </header>
+
+  <main id="main" class="wrap project">
+    <section class="first" aria-label="Writing a review">
+      <Screenshots only={0} />
+      <p class="caption">Writing a review: pick a video, give it a rating and say what you think.</p>
+    </section>
+
+    <section class="built" aria-labelledby="built-h">
+      <h2 id="built-h" class="title">What I built</h2>
+      <div>
+        <p>Six pages:</p>
+        <ul class="pages">
+          {pages.map((p) => <li>{p}</li>)}
+        </ul>
+        <p>I also wrote the user manual and the developer guide.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="story-h">
+      <h2 id="story-h" class="title">Connecting the front end to the back end</h2>
+      <dl class="story">
+        <div>
+          <dt>Problem</dt>
+          <dd>The pages were built, but the buttons and links weren't connected to the server.</dd>
+        </div>
+        <div>
+          <dt>What I did</dt>
+          <dd>
+            I added the user and review routes, connected reviews, likes, friends and the home feed to them,
+            and lined up the review code with the updated database layer.
+          </dd>
+        </div>
+        <div>
+          <dt>Result</dt>
+          <dd>People could post reviews, like them and follow friends from the interface.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="pair" aria-label="More screenshots">
+      <div>
+        <Screenshots only={1} />
+        <p class="caption">Searching for videos, channels or users.</p>
+      </div>
+      <div>
+        <Screenshots only={2} />
+        <p class="caption">Logging in.</p>
+      </div>
+    </section>
+
+    <ProjectEnd
+      stack="React, Node.js, Express, MongoDB and the YouTube API."
+      dates="September to December 2025."
+      link={{ href: 'https://github.com/csmcguan/ReviewTube', text: 'Code on GitHub', note: 'team project' }}
+      next={{ href: '/projects/agentic-qaoa', text: 'Agentic QAOA pipeline' }}
+    />
+  </main>
+</Base>
+
+<style>
+  .lead {
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .project .first {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .caption {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font: 1rem / 1.45 var(--sans);
+  }
+  .built,
+  .pair {
+    display: grid;
+    gap: 1.5rem 3rem;
+  }
+  .project .story {
+    gap: 1.5rem 2.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--ink);
+  }
+  .pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0.5rem 0 2rem;
+    font: 600 clamp(1.75rem, 4.4vw, 3.25rem) / 1.15 var(--sans);
+    letter-spacing: -0.025em;
+  }
+  @media (min-width: 48rem) {
+    .built {
+      grid-template-columns: 3fr 7fr;
+    }
+    .story {
+      grid-template-columns: 3fr 5fr 3fr;
+    }
+    .pair {
+      grid-template-columns: 2.12fr 1.1fr;
+      gap: 2rem;
+    }
+  }
+</style>

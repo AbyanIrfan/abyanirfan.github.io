@@ -1,0 +1,176 @@
+---
+import CircuitSketch from '../../components/CircuitSketch.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import StepGlyph from '../../components/StepGlyph.astro';
+import Base from '../../layouts/Base.astro';
+import { shade } from '../../lib/sketch';
+import '../../styles/project.css';
+
+const smaller = [
+  {
+    name: 'Hydroponic growing system',
+    text: 'Rockwell PLC control, pH and TDS readings from an ESP32 to ThingSpeak, and a Random Forest growth model served with Flask.',
+  },
+  {
+    name: 'Protein folding',
+    text: 'Compared VQE with IBM CPLEX on a simplified folding model, and shared code and results with collaborators at the Cleveland Clinic and Qunova Computing.',
+  },
+  { name: 'Quantum chemistry', text: 'VQE for H2 and LiH.' },
+  {
+    name: 'Health and fitness chatbot',
+    text: 'Flan-T5 fine-tuned with LoRA, retrieval with LangChain and FAISS, deployed on Hugging Face.',
+  },
+  {
+    name: 'Software testing',
+    text: '26 test cases with a traceability matrix for a grievance reporting system.',
+  },
+];
+---
+
+<Base
+  title="Projects, by Abyan Khabir Irfan"
+  description="Quantum optimization, agentic AI, teaching and full-stack projects by Abyan Khabir Irfan."
+>
+  <header class="wrap project">
+    <SiteHeader />
+    <h1>Projects</h1>
+  </header>
+
+  <main id="main" class="wrap project">
+    <section class="selected" aria-label="Selected projects">
+      <article>
+        <figure>
+          <svg viewBox="0 0 300 130" aria-hidden="true">
+            <path d="M50 88H250" />
+            <g transform="translate(50 88)"><StepGlyph step={4} /></g>
+            <g transform="translate(150 88)"><StepGlyph step={5} /></g>
+            <g transform="translate(250 88)"><StepGlyph step={6} /></g>
+            <path class="red loop" d="M250 48C250 8 52 8 50 46M40 36L50 48L61 37" />
+          </svg>
+        </figure>
+        <div>
+          <h2><a href="/projects/agentic-qaoa">Agentic QAOA pipeline</a></h2>
+          <p>
+            Eight steps that take a portfolio problem from a literature search to a tested quantum circuit
+            and a written report.
+          </p>
+          <p class="when">June 2026 to present</p>
+        </div>
+      </article>
+      <article>
+        <figure><CircuitSketch level={2} /></figure>
+        <div>
+          <h2><a href="/projects/qaoa-hardware">QAOA on simulators and IBM hardware</a></h2>
+          <p>
+            How QAOA for MaxCut holds up from ideal simulation to noisy simulation to real IBM devices.
+          </p>
+          <p class="when">January to September 2025</p>
+        </div>
+      </article>
+      <article>
+        <figure>
+          <svg viewBox="0 0 300 130" aria-hidden="true">
+            <path d="M20 36H280M20 98H280M160 36V114" />
+            <rect class="paper" x="62" y="16" width="40" height="40" />
+            <path class="red wash" d={shade(64, 18, 36, 36, 6, 12)} />
+            <text x="82" y="43" text-anchor="middle">H</text>
+            <circle class="solid" cx="160" cy="36" r="7" /><circle cx="160" cy="98" r="16" />
+            {[36, 98].map((y, i) => (
+              <g transform={`translate(230 ${y})`}>
+                <rect class="paper" x="-24" y="-20" width="48" height="40" />
+                <path class="blue wash" d={shade(-22, -18, 44, 36, 6, 40 + i)} />
+                <path d="M-14 10A14 14 0 0 1 14 10M0 10L10-11" />
+              </g>
+            ))}
+          </svg>
+        </figure>
+        <div>
+          <h2><a href="/projects/micro-credentials">Quantum computing micro-credentials</a></h2>
+          <p>
+            Two micro-credentials co-developed with Dr. Yu's group, including the Qiskit labs.
+          </p>
+          <p class="when">May 2025 to present</p>
+        </div>
+      </article>
+      <article>
+        <figure>
+          <img src="/images/reviewtube-write-review.png" width="1322" height="615" alt="" loading="lazy" />
+        </figure>
+        <div>
+          <h2><a href="/projects/reviewtube">ReviewTube</a></h2>
+          <p>A team app combining YouTube search with reviews, comments, likes and friends.</p>
+          <p class="when">September to December 2025</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="smaller" aria-labelledby="smaller-h">
+      <h2 id="smaller-h" class="title">Smaller projects</h2>
+      <dl>
+        {smaller.map((s) => <div><dt>{s.name}</dt><dd>{s.text}</dd></div>)}
+      </dl>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .project .selected {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  article {
+    display: grid;
+    gap: 1.25rem 3rem;
+    padding-block: 2rem;
+    border-top: 1px solid var(--pad-line);
+  }
+  article:first-child {
+    border-top: 2px solid var(--ink);
+  }
+  article h2 {
+    margin-bottom: 0.75rem;
+    font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+  }
+  figure {
+    max-width: 19rem;
+  }
+  .wash {
+    opacity: var(--wash);
+  }
+  .loop {
+    stroke-width: 4;
+  }
+  img {
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+  }
+  .when {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font: 1rem / 1.45 var(--sans);
+  }
+  .smaller {
+    display: grid;
+    gap: 1.5rem 3rem;
+    padding: 1.5rem 0 6rem;
+    border-top: 2px solid var(--ink);
+  }
+  .smaller dl {
+    gap: 1.5rem;
+  }
+  .smaller dt {
+    font-size: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    article {
+      grid-template-columns: 19rem 1fr;
+      align-items: center;
+    }
+    .smaller {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>

@@ -1,0 +1,231 @@
+---
+import ProjectEnd from '../../components/ProjectEnd.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import Base from '../../layouts/Base.astro';
+import { shade } from '../../lib/sketch';
+import '../../styles/project.css';
+
+const nodes = Array.from({ length: 5 }, (_, i) => {
+  const a = ((i * 72 - 90) * Math.PI) / 180;
+  return { x: Math.round(160 + 105 * Math.cos(a)), y: Math.round(130 + 105 * Math.sin(a)), first: i % 2 === 0 };
+});
+const edges = nodes.map((a, i) => ({ a, b: nodes[(i + 1) % 5] }));
+const options = ['XY4 dynamical decoupling', 'Pauli twirling', 'IBM runtime settings', 'Q-CTRL Fire Opal'];
+const iterations = [
+  { name: 'COBYLA', n: 86 },
+  { name: 'Powell', n: 146 },
+  { name: 'CG', n: 225 },
+];
+const width = (n: number) => (n / 225) * 436;
+---
+
+<Base
+  title="QAOA on simulators and IBM hardware, by Abyan Khabir Irfan"
+  description="How QAOA for MaxCut holds up from ideal simulation to noisy simulation to real IBM devices. Paper with Dr. Chansu Yu, arXiv:2509.24213."
+>
+  <header class="wrap project">
+    <SiteHeader />
+    <h1>QAOA on simulators and IBM hardware</h1>
+    <div class="opening">
+      <p class="big-text">
+        How QAOA for MaxCut holds up from ideal simulation to noisy simulation to real IBM devices.
+      </p>
+      <p>
+        A paper with Dr. Chansu Yu:{' '}
+        <a href="https://arxiv.org/abs/2509.24213">
+          Quantum Approximate Optimization Algorithm: Performance on Simulators and Quantum Hardware
+        </a>, 2025.
+      </p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap project">
+    <section class="problem" aria-labelledby="problem-h">
+      <div>
+        <h2 id="problem-h" class="title">The problem</h2>
+        <p class="under">
+          MaxCut asks you to divide a graph's points into two groups so that the dividing line cuts as many
+          edges as possible. It has practical uses in chip design, where reducing the connections between
+          circuit layers can be written as a MaxCut problem.
+        </p>
+      </div>
+      <figure>
+        <svg viewBox="30 8 260 226" role="img" aria-label="Five nodes in a ring, split into two groups. Four of the five links run between the groups.">
+          {edges.map((e) => (
+            <path class={e.a.first !== e.b.first ? 'red cut' : ''} d={`M${e.a.x} ${e.a.y}L${e.b.x} ${e.b.y}`} />
+          ))}
+          {nodes.map((n) => <circle class={n.first ? 'solid' : 'paper'} cx={n.x} cy={n.y} r="14" />)}
+        </svg>
+        <figcaption>
+          An example, not the graph from the paper. Filled and open nodes are the two groups. The four thick
+          red links run between them.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="did-h">
+      <h2 id="did-h" class="title">What I ran</h2>
+      <div class="ran">
+        <figure>
+          <svg viewBox="0 0 440 204" role="img" aria-label="Five circuits stacked, growing from one layer to five.">
+            {[1, 2, 3, 4, 5].map((layers, row) => (
+              <g transform={`translate(0 ${row * 40 + 4})`}>
+                <text x="4" y="24">{layers}</text>
+                <path d={`M28 10H${layers * 80 + 36}M28 26H${layers * 80 + 36}`} />
+                {Array.from({ length: layers }, (_, k) => (
+                  <>
+                    <rect class="paper" x={44 + k * 80} y="2" width="60" height="32" />
+                    <path class="blue" d={shade(46 + k * 80, 4, 56, 28, 6, row * 5 + k + 1)} />
+                  </>
+                ))}
+              </g>
+            ))}
+          </svg>
+          <figcaption>The same circuit with 1 to 5 layers.</figcaption>
+        </figure>
+        <dl>
+          <div>
+            <dt>Where</dt>
+            <dd>
+              Ideal simulation, noisy simulation and real IBM devices: mainly ibm_cleveland, plus
+              ibm_sherbrooke and ibm_brisbane.
+            </dd>
+          </div>
+          <div>
+            <dt>Error-suppression options compared</dt>
+            {options.map((o) => <dd>{o}</dd>)}
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section aria-labelledby="found-h">
+      <h2 id="found-h" class="title">What I found</h2>
+      <ol class="found">
+        <li>
+          <h3>More layers did not reliably help on hardware.</h3>
+          <p>In simulation, 4 and 5 layers reliably found the best cut, while 1 and 2 did not.</p>
+        </li>
+        <li class="bars">
+          <div>
+            <h3>The cleanest optimizer took the most iterations.</h3>
+            <p>
+              On hardware, CG gave the cleanest results, and Powell was affected by noise more than COBYLA.
+            </p>
+            <p>
+              In simulation, COBYLA took 81 iterations and stopped short of the best score, while Powell
+              reached it in 1,243.
+            </p>
+          </div>
+          <figure>
+            <svg viewBox="0 0 440 220" role="img" aria-label="Iterations on hardware at 5 layers: COBYLA 86, Powell 146, CG 225.">
+              {iterations.map((o, i) => (
+                <g transform={`translate(2 ${i * 76})`}>
+                  <text x="0" y="20">{o.name}: {o.n}</text>
+                  <path class="blue" d={shade(2, 32, width(o.n) - 4, 30, 7, i + 5)} />
+                  <rect x="0" y="30" width={width(o.n)} height="34" />
+                </g>
+              ))}
+            </svg>
+            <figcaption>Iterations on hardware, at 5 layers.</figcaption>
+          </figure>
+        </li>
+        <li class="bars">
+          <div>
+            <h3>An open setup looked comparable to Fire Opal.</h3>
+            <p>
+              This is an informal comparison, judged by eye. The devices differed: the open setup was tested
+              on ibm_cleveland, and Fire Opal ran on ibm_sherbrooke.
+            </p>
+          </div>
+          <dl>
+            <div>
+              <dt>The open setup</dt>
+              <dd>XpmXm dynamical decoupling</dd>
+              <dd>Pauli twirling on two-qubit gates</dd>
+              <dd>Qiskit's transpiler optimization level 3</dd>
+            </div>
+          </dl>
+        </li>
+      </ol>
+    </section>
+
+    <section class="limits" aria-labelledby="limits-h">
+      <h2 id="limits-h" class="title">The limits</h2>
+      <p class="big-text">This was one 5-node graph, and the paper reports no approximation ratios.</p>
+    </section>
+
+    <ProjectEnd
+      title="Stack and paper"
+      stack="Qiskit, Qiskit Aer, IBM Quantum, Fire Opal and Python."
+      dates="January to September 2025."
+      link={{ href: 'https://arxiv.org/abs/2509.24213', text: 'Paper on arXiv', note: 'arXiv:2509.24213' }}
+      next={{ href: '/projects/micro-credentials', text: 'Quantum computing micro-credentials' }}
+    />
+  </main>
+</Base>
+
+<style>
+  .opening {
+    display: grid;
+    gap: 1.5rem 3rem;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  .problem,
+  .ran,
+  .bars {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .problem svg {
+    max-width: 24rem;
+  }
+  .cut {
+    stroke-width: 6;
+  }
+  .ran {
+    margin-top: 2rem;
+  }
+  .ran dl {
+    gap: 1.5rem;
+    align-content: start;
+  }
+  .found {
+    margin-top: 2rem;
+  }
+  .found li {
+    padding-block: 2rem;
+    border-top: 1px solid var(--pad-line);
+  }
+  .found li:first-child {
+    border-top: 2px solid var(--ink);
+  }
+  .found h3 {
+    max-width: 24ch;
+    margin: 0;
+  }
+  .found p {
+    margin-top: 1rem;
+  }
+  .limits p {
+    margin-top: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .opening {
+      grid-template-columns: 7fr 5fr;
+    }
+    .problem {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .ran {
+      grid-template-columns: 7fr 5fr;
+      gap: 4rem;
+    }
+    .bars {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+  }
+</style>

@@ -8,8 +8,7 @@ interface Props {
 const { name = true } = Astro.props;
 const here = Astro.url.pathname.replace(/\/$/, '');
 const items = [
-  { href: '/projects/agentic-qaoa', text: 'Agentic QAOA' },
-  { href: '/#projects', text: 'Projects' },
+  { href: '/projects', text: 'Projects' },
   { href: '/#research', text: 'Research' },
   { href: '/#experience', text: 'Experience' },
   { href: '/#contact', text: 'Contact' },
@@ -19,7 +18,7 @@ const items = [
 <div class:list={['bar', { named: name }]}>
   {name && <a class="name" href="/">Abyan Khabir Irfan</a>}
   <nav aria-label="Main">
-    {items.map((i) => <a href={i.href} aria-current={i.href === here ? 'page' : undefined}>{i.text}</a>)}
+    {items.map((i) => <a href={i.href} aria-current={i.href === here ? 'page' : here.startsWith(`${i.href}/`) ? 'true' : undefined}>{i.text}</a>)}
   </nav>
   <ThemeToggle />
 </div>

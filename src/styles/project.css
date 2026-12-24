@@ -1,0 +1,97 @@
+/* Shared by /projects and every project page. Each page adds its own layout. */
+.project h1 {
+  margin-top: clamp(1.5rem, 5vw, 4rem);
+  font-size: clamp(2.6rem, 8vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.project .big-text {
+  font-size: clamp(1.15rem, 1.9vw, 1.35rem);
+  line-height: 1.5;
+}
+
+.project .small-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+}
+
+.project section {
+  margin-top: clamp(4.5rem, 10vw, 8rem);
+}
+
+.project .title {
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  letter-spacing: -0.02em;
+}
+
+.project .under {
+  margin-top: 1rem;
+}
+
+.project h3 {
+  max-width: 18ch;
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.project dl {
+  display: grid;
+  gap: 1rem;
+  margin-block: 0;
+}
+
+.project dt {
+  font: 600 1rem / 1.4 var(--sans);
+}
+
+.project dd {
+  max-width: var(--measure);
+  margin: 0;
+}
+
+.project figure {
+  margin: 0;
+}
+
+.project figcaption {
+  max-width: var(--measure);
+  margin-top: 1rem;
+  color: var(--muted);
+  font: 1rem / 1.45 var(--sans);
+}
+
+.project figure svg {
+  width: 100%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.project figure text {
+  fill: var(--ink);
+  stroke: none;
+  font: 600 18px var(--sans);
+}
+
+.project .paper {
+  fill: var(--surface);
+}
+
+.project .solid {
+  fill: var(--ink);
+}
+
+.project .blue {
+  stroke: var(--blue-pencil);
+}
+
+.project .red {
+  stroke: var(--red-pencil);
+}

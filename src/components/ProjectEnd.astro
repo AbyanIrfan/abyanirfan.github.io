@@ -1,0 +1,54 @@
+---
+interface Props {
+  title?: string;
+  stack: string;
+  dates: string;
+  link?: { href: string; text: string; note?: string };
+  next: { href: string; text: string };
+}
+const { title = 'Stack and code', stack, dates, link, next } = Astro.props;
+---
+
+<section class="end" aria-labelledby="end-h">
+  <h2 id="end-h" class="title">{title}</h2>
+  <div>
+    <p>{stack}</p>
+    <p>{dates}</p>
+    {link && <p><a href={link.href}>{link.text}</a>{link.note && ` (${link.note})`}</p>}
+  </div>
+</section>
+
+<nav class="next" aria-label="Next project">
+  <p>Next project</p>
+  <a href={next.href}>{next.text}</a>
+</nav>
+
+<style>
+  .end {
+    display: grid;
+    gap: 1.25rem 3rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--ink);
+  }
+  .end p + p {
+    margin-top: 0.5rem;
+  }
+  .next {
+    margin-top: clamp(4rem, 9vw, 7rem);
+    padding-bottom: 6rem;
+    font-family: var(--sans);
+  }
+  .next a {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  @media (min-width: 48rem) {
+    .end {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>
