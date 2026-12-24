@@ -94,3 +94,32 @@ const { step } = Astro.props;
     </>
   )}
 </g>
+
+<style is:global>
+  .glyph {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .glyph .paper {
+    fill: var(--surface);
+  }
+  .glyph .blank {
+    fill: var(--surface);
+    stroke: none;
+  }
+  .glyph .dot {
+    fill: var(--ink);
+  }
+  .glyph .red {
+    stroke: var(--red-pencil);
+  }
+  .glyph .blue {
+    stroke: var(--blue-pencil);
+  }
+  .glyph .heavy {
+    stroke-width: 3.5;
+  }
+</style>

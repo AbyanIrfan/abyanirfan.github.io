@@ -1,0 +1,68 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  /** The home page already opens with the name, so it leaves this out. */
+  name?: boolean;
+}
+const { name = true } = Astro.props;
+const here = Astro.url.pathname.replace(/\/$/, '');
+const items = [
+  { href: '/projects/agentic-qaoa', text: 'Agentic QAOA' },
+  { href: '/#projects', text: 'Projects' },
+  { href: '/#research', text: 'Research' },
+  { href: '/#experience', text: 'Experience' },
+  { href: '/#contact', text: 'Contact' },
+];
+---
+
+<div class:list={['bar', { named: name }]}>
+  {name && <a class="name" href="/">Abyan Khabir Irfan</a>}
+  <nav aria-label="Main">
+    {items.map((i) => <a href={i.href} aria-current={i.href === here ? 'page' : undefined}>{i.text}</a>)}
+  </nav>
+  <ThemeToggle />
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1rem;
+  }
+  .bar > :global(button) {
+    margin-left: auto;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem clamp(1rem, 3vw, 1.5rem);
+    font-family: var(--sans);
+  }
+  a {
+    padding-block: 0.25rem;
+    text-decoration: none;
+  }
+  a:hover,
+  a[aria-current] {
+    text-decoration: underline;
+  }
+  a[aria-current] {
+    text-decoration-thickness: 2px;
+  }
+  .name {
+    font: 600 1.0625rem var(--sans);
+  }
+  /* Phones: name and theme on one row, menu below. */
+  @media (max-width: 47.99rem) {
+    .bar:not(.named) > :global(button) {
+      margin-left: 0;
+    }
+    .named nav {
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+</style>

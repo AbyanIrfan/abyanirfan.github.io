@@ -147,32 +147,6 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
   .pipeline .tall {
     display: none;
   }
-  .glyph {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .glyph .paper {
-    fill: var(--surface);
-  }
-  .glyph .blank {
-    fill: var(--surface);
-    stroke: none;
-  }
-  .glyph .dot {
-    fill: var(--ink);
-  }
-  .glyph .red {
-    stroke: var(--red-pencil);
-  }
-  .glyph .blue {
-    stroke: var(--blue-pencil);
-  }
-  .glyph .heavy {
-    stroke-width: 3.5;
-  }
   @media (max-width: 58rem) {
     .pipeline .wide {
       display: none;

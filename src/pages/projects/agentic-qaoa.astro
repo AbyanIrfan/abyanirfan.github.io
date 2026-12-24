@@ -1,0 +1,571 @@
+---
+import SiteHeader from '../../components/SiteHeader.astro';
+import StepGlyph from '../../components/StepGlyph.astro';
+import { steps } from '../../data/pipeline';
+import Base from '../../layouts/Base.astro';
+import { shade } from '../../lib/sketch';
+
+const slug = (name: string) => name.toLowerCase().replace(/ /g, '-');
+const loop: Record<number, string> = { 4: 'loop-end', 5: 'loop-mid', 6: 'loop-start' };
+
+const byModel = ['GPT', 'Claude', null].map((model) => ({
+  model: model ?? 'No model',
+  steps: steps.filter((s) => s.model === model).map((s) => s.name),
+}));
+
+// Every 6-bit string, in order. A valid portfolio picks exactly three assets.
+const bitstrings = Array.from({ length: 64 }, (_, n) => ({
+  x: (n % 16) * 24,
+  y: Math.floor(n / 16) * 24,
+  valid: n.toString(2).replaceAll('0', '').length === 3,
+  seed: n + 1,
+}));
+---
+
+<Base
+  title="Agentic QAOA pipeline, by Abyan Khabir Irfan"
+  description="Eight steps that take a portfolio problem from a literature search to a tested quantum circuit and a written report, and what went wrong while building them."
+>
+  <header class="wrap">
+    <SiteHeader />
+    <h1>Agentic QAOA pipeline</h1>
+    <div class="opening">
+      <div class="lead">
+        <h2>The problem</h2>
+        <p>
+          Pick a few assets from a longer list. You want high returns, but assets that rise and fall
+          together add risk. With six assets you can check every option. The number of options explodes
+          as you add more, which is why people study methods like QAOA.
+        </p>
+      </div>
+      <div>
+        <h2>What I built</h2>
+        <p>
+          Eight steps that take a portfolio problem from a literature search to a tested quantum circuit
+          and a written report.
+        </p>
+      </div>
+      <div>
+        <h2>The result</h2>
+        <p>
+          It found the best portfolio on test problems with 5 to 10 assets (approximation ratio 1.0). The
+          problems were small and the best answers were known.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section aria-labelledby="steps-h">
+      <h2 id="steps-h" class="title">How it works, step by step</h2>
+      <p class="under">
+        Open any step for its technical detail and the model that runs it. The red line is the retry loop:
+        a score below 0.85 goes back to circuit design, up to the retry limit.
+      </p>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class={loop[i]}>
+            <details id={slug(s.name)}>
+              <summary>
+                <svg class="icon" viewBox="-38 -38 76 76" aria-hidden="true"><StepGlyph step={i} /></svg>
+                <span class="what">
+                  <span class="step-name">{i + 1}. {s.name}</span>
+                  <span>{s.sentence}</span>
+                </span>
+                <svg class="sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17" /><path class="up" d="M10 3V17" /></svg>
+              </summary>
+              <dl>
+                <div><dt>Technical detail</dt><dd>{s.detail}.</dd></div>
+                <div><dt>Model</dt><dd>{s.model ?? 'None'}</dd></div>
+              </dl>
+              <a class="self" href={`#${slug(s.name)}`}>Link to this step<span class="sr">: {s.name}</span></a>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="stories" aria-labelledby="stories-h">
+      <h2 id="stories-h" class="title">What went wrong, and what I learned</h2>
+
+      <article>
+        <h3>The score was measured against the wrong answers</h3>
+        <dl>
+          <div>
+            <dt>What went wrong</dt>
+            <dd>
+              The score compared results with every possible pick, including ones that break the budget. It only worked if the penalty for breaking the budget was strong enough.
+            </dd>
+          </div>
+          <div>
+            <dt>How it was found</dt>
+            <dd>
+              A code review, before testing 10-asset problems.
+            </dd>
+          </div>
+          <div>
+            <dt>What changed</dt>
+            <dd>
+              The score now compares only with picks that meet the budget. I had not seen it give a wrong result, but it could have on larger problems.
+            </dd>
+          </div>
+        </dl>
+        <figure class="big">
+          <svg viewBox="-2 -2 386 98" role="img" aria-label="64 squares, one for each bitstring of six assets. The 20 that pick exactly three assets are shaded.">
+            {bitstrings.map((b) => (
+              <>
+                {b.valid && <path class="blue" d={shade(b.x + 2, b.y + 2, 18, 18, 4, b.seed)} />}
+                <rect x={b.x} y={b.y} width="22" height="22" class:list={{ faint: !b.valid }} />
+              </>
+            ))}
+          </svg>
+          <figcaption>
+            An example with six assets and a budget of three: 64 possible bitstrings, but only the 20
+            shaded ones are portfolios that meet the budget.
+          </figcaption>
+        </figure>
+      </article>
+
+      <article class="side">
+        <div>
+          <h3>A false lead on the warm start</h3>
+          <dl>
+            <div>
+              <dt>What I saw</dt>
+              <dd>
+                The circuit's starting point was built in two ways. Some runs began from one fixed portfolio, others from a weighted mix.
+              </dd>
+            </div>
+            <div>
+              <dt>What I suspected</dt>
+              <dd>
+                The model that wrote the earlier literature validation.
+              </dd>
+            </div>
+            <div>
+              <dt>How I tested it</dt>
+              <dd>
+                I changed the model for one step at a time and kept the rest the same.
+              </dd>
+            </div>
+            <div>
+              <dt>What I found</dt>
+              <dd>
+                It followed the model running circuit design. GPT consistently chose the fixed start, while Gemini varied. I dropped my first explanation.
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <figure>
+          <svg viewBox="0 0 452 150" role="img" aria-label="The first five steps in a row. The third, literature validation, is bracketed as first suspected. The fifth, circuit design, is circled as the real source.">
+            <path d="M44 62H396" />
+            {[0, 1, 2, 3, 4].map((i) => (
+              <g transform={`translate(${44 + i * 86 + (i === 4 ? 8 : 0)} 62) scale(.8)`}><StepGlyph step={i} /></g>
+            ))}
+            <path d="M180 104V112H252V104" />
+            <text x="216" y="136">First suspected</text>
+            <path class="ring" d="M396 16C428 14 437 38 435 64C433 94 418 109 392 108C362 107 352 88 353 60C354 32 368 15 402 18" />
+            <text x="394" y="136">Traced here</text>
+          </svg>
+        </figure>
+      </article>
+
+      <article class="side flip">
+        <div>
+          <h3>The error message was enough</h3>
+          <dl>
+            <div>
+              <dt>The check</dt>
+              <dd>
+                Does the circuit keep to the budget? At least 80% of its distinct outputs must.
+              </dd>
+            </div>
+            <div>
+              <dt>The test</dt>
+              <dd>
+                One run with a prompt naming the right gate, one without. This was one run of each.
+              </dd>
+            </div>
+            <div>
+              <dt>The result</dt>
+              <dd>
+                With the name, 43% passed on the first try and 100% on the second. Without it, 47%, then 100%. Both ended up using the same gate.
+              </dd>
+            </div>
+            <div>
+              <dt>What changed</dt>
+              <dd>
+                I kept the shorter prompt. An earlier failure had used up all three attempts because of a bug in my checker, not the model's circuit. I fixed the checker.
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <figure>
+          <svg viewBox="0 0 440 130" role="img" aria-label="The model writes a circuit, the circuit goes to tests, and the error message goes back to the model.">
+            <rect x="8" y="58" width="112" height="54" /><text x="64" y="91">Model</text>
+            <path d="M120 85H186M176 77L187 85L176 93" />
+            <g transform="translate(228 85)"><StepGlyph step={4} /></g>
+            <path d="M270 85H318M308 77L319 85L308 93" />
+            <rect x="320" y="58" width="112" height="54" /><text x="376" y="91">Tests</text>
+            <path class="ring" d="M376 54C374 26 340 18 222 18C104 18 66 26 64 50M54 38L64 52L75 39" />
+            <text x="220" y="42">Error message</text>
+          </svg>
+        </figure>
+      </article>
+
+      <article class="side">
+        <div>
+          <h3>Choosing a model for each step</h3>
+          <dl>
+            <div>
+              <dt>How I tested it</dt>
+              <dd>
+                I ran the complete pipeline on one provider at a time (Claude, then GPT, then Gemini) on the same 6-asset problem, and repeated runs to check consistency. I compared reliability, retries, speed and bad outputs.
+              </dd>
+            </div>
+            <div>
+              <dt>What I found</dt>
+              <dd>
+                Gemini gave the answers closest to the published methods, but was much slower. GPT and Claude gave comparable answers faster.
+              </dd>
+            </div>
+            <div>
+              <dt>What changed</dt>
+              <dd>
+                I used those results to set the final model for each step.
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <dl class="models">
+          {byModel.map((m) => (
+            <div><dt>{m.model}</dt>{m.steps.map((name) => <dd>{name}</dd>)}</div>
+          ))}
+          <div><dt>Gemini</dt><dd>Still supported, but not assigned a step</dd></div>
+        </dl>
+      </article>
+    </section>
+
+    <section class="end" aria-labelledby="end-h">
+      <h2 id="end-h" class="title">Stack and code</h2>
+      <div>
+        <p>
+          Python 3.13, LangGraph, Qiskit, Claude, GPT and Gemini APIs, Semantic Scholar API, RAG and uv.
+        </p>
+        <p>June 2026 to present.</p>
+        <p>
+          <a href="https://github.com/AbyanIrfan/agentic_qaoa_portfolio_optimization">Code on GitHub</a>{' '}
+          (Apache-2.0)
+        </p>
+      </div>
+    </section>
+
+    <nav class="next" aria-label="Next project">
+      <p>Next project</p>
+      <a href="/#qaoa-hardware">QAOA on simulators and IBM hardware</a>
+    </nav>
+  </main>
+</Base>
+
+<script>
+  // A link to a step opens it. Without JavaScript the link still scrolls there.
+  const openLinked = () => {
+    const step = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (step instanceof HTMLDetailsElement) {
+      step.open = true;
+      step.scrollIntoView();
+    }
+  };
+  addEventListener('hashchange', openLinked);
+  openLinked();
+</script>
+
+<style>
+  h1 {
+    margin-top: clamp(1.5rem, 5vw, 4rem);
+    font-size: clamp(2.6rem, 8vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .opening {
+    display: grid;
+    gap: 2rem 3rem;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  .opening h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+  }
+  .lead p {
+    font-size: clamp(1.15rem, 1.9vw, 1.35rem);
+    line-height: 1.5;
+  }
+
+  section {
+    margin-top: clamp(4.5rem, 10vw, 8rem);
+  }
+  .title {
+    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+    letter-spacing: -0.02em;
+  }
+  .under {
+    margin-top: 1rem;
+  }
+
+  .steps {
+    margin-top: 2rem;
+    border-top: 2px solid var(--ink);
+  }
+  .steps li {
+    position: relative;
+    padding-right: 2.75rem;
+    border-bottom: 1px solid var(--pad-line);
+  }
+  /* The retry loop, drawn in the right margin so it stretches when steps open. */
+  .steps li[class]::after {
+    content: '';
+    position: absolute;
+    right: 0.35rem;
+    top: -1px;
+    bottom: 0;
+    width: 1.4rem;
+    border: 0 solid var(--red-pencil);
+    border-right-width: 4px;
+  }
+  .steps li.loop-end::after {
+    top: 3rem;
+    border-top-width: 4px;
+    border-top-right-radius: 14px;
+  }
+  .steps li.loop-start::after {
+    bottom: auto;
+    height: 3.25rem;
+    border-bottom-width: 4px;
+    border-bottom-right-radius: 14px;
+  }
+  .steps .loop-end::before {
+    content: '';
+    position: absolute;
+    right: 1.35rem;
+    top: calc(3rem - 4px);
+    width: 12px;
+    height: 12px;
+    border: solid var(--red-pencil);
+    border-width: 0 0 4px 4px;
+    transform: rotate(45deg);
+  }
+  details {
+    scroll-margin-top: 1rem;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    padding: 1rem 0.5rem;
+    border-radius: var(--radius);
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (hover: hover) {
+    summary:hover {
+      background-image: var(--hatch-plain);
+    }
+  }
+  .icon {
+    flex: none;
+    width: 4rem;
+  }
+  .what {
+    flex: 1;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .step-name {
+    font: 600 1.25rem / 1.25 var(--sans);
+  }
+  .sign {
+    flex: none;
+    width: 1.25rem;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  [open] .up {
+    display: none;
+  }
+  details dl,
+  .self {
+    margin-left: 5.75rem;
+  }
+  dl {
+    display: grid;
+    gap: 1rem;
+    margin-block: 0;
+  }
+  dt {
+    font: 600 1rem / 1.4 var(--sans);
+  }
+  dd {
+    max-width: var(--measure);
+    margin: 0;
+  }
+  .self {
+    display: inline-block;
+    margin-block: 0.75rem 1.25rem;
+    padding-block: 0.4rem;
+    color: var(--muted);
+    font: 1rem / 1.4 var(--sans);
+  }
+
+  article {
+    margin-top: clamp(3.5rem, 8vw, 6.5rem);
+  }
+  .title + article {
+    margin-top: 2.5rem;
+  }
+  h3 {
+    max-width: 18ch;
+    margin-bottom: 1.5rem;
+    font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .stories dl {
+    gap: 1.25rem 3rem;
+  }
+  figure {
+    margin: 0;
+  }
+  figure.big {
+    margin-top: 2.5rem;
+  }
+  figcaption {
+    max-width: var(--measure);
+    margin-top: 1rem;
+    color: var(--muted);
+    font: 1rem / 1.45 var(--sans);
+  }
+  figure svg {
+    width: 100%;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  figure text {
+    fill: var(--ink);
+    stroke: none;
+    font: 600 18px var(--sans);
+    text-anchor: middle;
+  }
+  .big svg {
+    stroke-width: 1.2;
+  }
+  .big .blue {
+    stroke: var(--blue-pencil);
+    stroke-width: 1.8;
+  }
+  .big .faint {
+    stroke: var(--muted);
+    opacity: 0.45;
+  }
+  .ring {
+    stroke: var(--red-pencil);
+    stroke-width: 4;
+  }
+  .side {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .stories .models {
+    gap: 1.25rem;
+    align-content: start;
+  }
+  .models > div {
+    padding-top: 0.6rem;
+    border-top: 2px solid var(--ink);
+  }
+  .models dt {
+    font-size: 1.25rem;
+  }
+
+  .end {
+    display: grid;
+    gap: 1.25rem 3rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--ink);
+  }
+  .end p + p {
+    margin-top: 0.5rem;
+  }
+  .next {
+    margin-top: clamp(4rem, 9vw, 7rem);
+    padding-bottom: 6rem;
+    font-family: var(--sans);
+  }
+  .next a {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  @media (max-width: 35.99rem) {
+    .icon {
+      width: 3rem;
+    }
+    summary {
+      gap: 0.85rem;
+      padding-inline: 0;
+    }
+    details dl,
+    .self {
+      margin-left: 0;
+    }
+    .steps li {
+      padding-right: 2.25rem;
+    }
+  }
+  @media (min-width: 48rem) {
+    .opening {
+      grid-template-columns: 1fr 1fr;
+    }
+    .lead {
+      grid-column: 1 / -1;
+    }
+    article:first-of-type dl {
+      grid-template-columns: 2fr 1fr 2fr;
+    }
+    .side {
+      grid-template-columns: 5fr 6fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .flip {
+      grid-template-columns: 6fr 5fr;
+    }
+    .flip figure {
+      order: -1;
+    }
+    .models {
+      grid-template-columns: 1fr 1fr;
+    }
+    .end {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+  @media (min-width: 62rem) {
+    .opening {
+      grid-template-columns: 6fr 3fr 3fr;
+    }
+    .lead {
+      grid-column: auto;
+    }
+  }
+</style>

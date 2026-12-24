@@ -3,7 +3,7 @@ import BellDrawing from '../components/BellDrawing.astro';
 import NoiseDrawing from '../components/NoiseDrawing.astro';
 import PipelineDrawing from '../components/PipelineDrawing.astro';
 import Screenshots from '../components/Screenshots.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import Base from '../layouts/Base.astro';
 
 const links = [
@@ -43,15 +43,7 @@ const roles = [
 >
   <header class="hero">
     <div class="wrap">
-    <div class="bar">
-    <nav aria-label="Sections">
-      <a href="#projects">Projects</a>
-      <a href="#research">Research</a>
-      <a href="#experience">Experience</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <ThemeToggle />
-    </div>
+    <SiteHeader name={false} />
     <h1>Abyan Khabir Irfan</h1>
     <div class="intro">
       <p class="headline">Software engineer working on quantum optimization and agentic AI</p>
@@ -76,7 +68,7 @@ const roles = [
 
       <article class="agentic">
         <div class="split">
-          <h3>Agentic QAOA pipeline</h3>
+          <h3><a href="/projects/agentic-qaoa">Agentic QAOA pipeline</a></h3>
           <div class="text">
             <p>
               Eight steps that take a portfolio problem from a literature search to a tested quantum
@@ -98,7 +90,7 @@ const roles = [
         </div>
       </article>
 
-      <article class="hardware">
+      <article class="hardware" id="qaoa-hardware">
         <div class="text">
           <h3>QAOA on simulators and IBM hardware</h3>
           <p>
@@ -237,27 +229,6 @@ const roles = [
 <style>
   .hero {
     padding-bottom: 3rem;
-  }
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    padding-block: 1rem;
-  }
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem clamp(1rem, 3vw, 1.5rem);
-    font-family: var(--sans);
-  }
-  nav a {
-    padding-block: 0.25rem;
-    text-decoration: none;
-  }
-  nav a:hover {
-    text-decoration: underline;
   }
 
   h1 {
