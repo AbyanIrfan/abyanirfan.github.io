@@ -1,0 +1,144 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import Base from '../layouts/Base.astro';
+import { shade } from '../lib/sketch';
+import '../styles/project.css';
+
+const circuits = [
+  { y: 6, blocks: 6, label: 'Deeper' },
+  { y: 126, blocks: 3, label: 'Shallower' },
+];
+---
+
+<Base
+  title="Research, by Abyan Khabir Irfan"
+  description="Research on quantum optimization by Abyan Khabir Irfan: master's thesis, arXiv paper, work under review and service."
+>
+  <header class="wrap project">
+    <SiteHeader />
+    <h1>Research</h1>
+    <p class="big-text lead">Quantum optimization research at Cleveland State University with Dr. Chansu Yu.</p>
+  </header>
+
+  <main id="main" class="wrap project">
+    <section class="thesis" aria-labelledby="thesis-h">
+      <p class="when">Thesis, defended October 2026</p>
+      <h2 id="thesis-h">
+        Covariance-Based Truncated Quantum Approximate Optimization Algorithm for Portfolio Optimization
+        Automated with Agentic AI
+      </h2>
+      <div class="split">
+        <div class="text">
+          <p>
+            Reduces circuit depth for constrained portfolio optimization, tested in noiseless and noisy
+            simulation, with hardware runs on ibm_kingston.
+          </p>
+          <p>Advisor: Dr. Chansu Yu.</p>
+          <p>Related project: <a href="/projects/agentic-qaoa">Agentic QAOA pipeline</a></p>
+        </div>
+        <figure>
+          <svg viewBox="0 0 440 224" role="img" aria-label="Two circuits on the same three wires. The second has half as many blocks as the first.">
+            {circuits.map((c, row) => (
+              <g transform={`translate(0 ${c.y})`}>
+                <text x="2" y="16">{c.label}</text>
+                <path d={`M2 40H${c.blocks * 70 + 16}M2 62H${c.blocks * 70 + 16}M2 84H${c.blocks * 70 + 16}`} />
+                {Array.from({ length: c.blocks }, (_, k) => (
+                  <>
+                    <rect class="paper" x={16 + k * 70} y="30" width="50" height="64" />
+                    <path class="blue" d={shade(18 + k * 70, 32, 46, 60, 7, row * 9 + k + 1)} />
+                  </>
+                ))}
+              </g>
+            ))}
+          </svg>
+          <figcaption>What reducing circuit depth means. A sketch, not a circuit from the thesis.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="entry" aria-labelledby="paper-h">
+      <p class="when">Paper, 2025</p>
+      <div class="text">
+        <h2 id="paper-h" class="title">
+          <a href="https://arxiv.org/abs/2509.24213">
+            Quantum Approximate Optimization Algorithm: Performance on Simulators and Quantum Hardware
+          </a>
+        </h2>
+        <p>A. K. Irfan and C. Yu, arXiv:2509.24213.</p>
+        <p>What I ran and found: <a href="/projects/qaoa-hardware">QAOA on simulators and IBM hardware</a></p>
+      </div>
+    </section>
+
+    <section class="entry close" aria-label="Under review">
+      <p class="when">Under review</p>
+      <div><p>Paper on circuit reduction for quantum optimization.</p></div>
+    </section>
+
+    <section class="entry service" aria-labelledby="service-h">
+      <h2 id="service-h" class="title">Service and outreach</h2>
+      <dl>
+        <div><dt>Peer reviewer, IEEE QCE 2025</dt><dd>Reviewed 4 papers.</dd></div>
+        <div><dt>Qiskit Fall Fest Coach</dt><dd>2024</dd></div>
+        <div><dt>CSU Fall Fest 2024</dt><dd>Presented quantum demos.</dd></div>
+      </dl>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .lead {
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .when {
+    color: var(--muted);
+    font: 1rem / 1.45 var(--sans);
+  }
+  .thesis h2 {
+    max-width: 26ch;
+    margin-top: 0.75rem;
+    font-size: clamp(1.75rem, 4.4vw, 3.25rem);
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+  }
+  .split {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+  .text {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .entry {
+    display: grid;
+    gap: 0.75rem 3rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--ink);
+  }
+  .project .close {
+    margin-top: 3rem;
+    border-top: 1px solid var(--pad-line);
+  }
+  .entry .title {
+    line-height: 1.15;
+  }
+  .service {
+    padding-bottom: 6rem;
+  }
+  .service dl {
+    gap: 1.5rem;
+  }
+  .service dt {
+    font-size: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .split {
+      grid-template-columns: 5fr 7fr;
+      gap: 4rem;
+    }
+    .entry {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>
