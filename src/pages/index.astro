@@ -1,5 +1,6 @@
 ---
 import BellDrawing from '../components/BellDrawing.astro';
+import McpSketch from '../components/McpSketch.astro';
 import NoiseDrawing from '../components/NoiseDrawing.astro';
 import PipelineDrawing from '../components/PipelineDrawing.astro';
 import Screenshots from '../components/Screenshots.astro';
@@ -87,6 +88,25 @@ const roles = [
           <p>
             <a href="https://github.com/AbyanIrfan/agentic_qaoa_portfolio_optimization">Code on GitHub</a>
           </p>
+        </div>
+      </article>
+
+      <article class="mcp">
+        <figure>
+          <McpSketch label="A request from an assistant passes a locked gate to reach a stack of papers." />
+          <figcaption>The live server checks every request for a valid token before it searches.</figcaption>
+        </figure>
+        <div class="text">
+          <h3><a href="/projects/lit-search-mcp">Literature Search MCP Server</a></h3>
+          <p>
+            An OAuth-protected Model Context Protocol (MCP) server that gives AI assistants like Claude Code
+            academic literature search, deployed on Azure Container Apps with a full CI/CD pipeline.
+          </p>
+          <div class="meta">
+            <p>December 2026</p>
+            <p>Python, MCP Python SDK, Auth0, Docker, GitHub Actions, Azure Container Apps</p>
+            <p><a href="https://github.com/AbyanIrfan/lit-search-mcp">Code on GitHub</a></p>
+          </div>
         </div>
       </article>
 
@@ -332,6 +352,7 @@ const roles = [
     margin-top: 1rem;
   }
 
+  .mcp,
   .hardware,
   .teaching {
     display: grid;
@@ -384,6 +405,11 @@ const roles = [
     }
     .hardware {
       grid-template-columns: 5fr 8fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .mcp {
+      grid-template-columns: 1fr 1fr;
       gap: 4rem;
       align-items: center;
     }

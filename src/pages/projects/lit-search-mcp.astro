@@ -1,0 +1,275 @@
+---
+import McpDiagram from '../../components/McpDiagram.astro';
+import ProjectEnd from '../../components/ProjectEnd.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import Base from '../../layouts/Base.astro';
+import '../../styles/project.css';
+
+const stack = [
+  'Python', 'MCP Python SDK', 'httpx', 'Auth0', 'PyJWT', 'Docker', 'GitHub Actions',
+  'Azure Container Apps', 'Azure Log Analytics', 'pytest', 'respx', 'ruff', 'uv',
+];
+---
+
+<Base
+  title="Literature Search MCP Server, by Abyan Khabir Irfan"
+  description="An OAuth-protected Model Context Protocol (MCP) server that gives AI assistants like Claude Code academic literature search, deployed on Azure Container Apps."
+>
+  <header class="wrap project">
+    <SiteHeader />
+    <h1>Literature Search MCP Server</h1>
+    <div class="opening">
+      <p class="big-text">
+        An OAuth-protected Model Context Protocol (MCP) server that gives AI assistants like Claude Code
+        academic literature search, deployed on Azure Container Apps with a full CI/CD pipeline.
+      </p>
+      <div>
+        <h2 class="small-title">Why I built it</h2>
+        <p>
+          I wanted hands-on experience taking an AI tool from prototype to production: tool design for
+          language models, authentication, testing, containers, CI/CD, cloud deployment, observability and
+          evals. The search logic comes from the literature-search step of my
+          {' '}<a href="/projects/agentic-qaoa#literature-search">agentic QAOA pipeline</a>.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap project">
+    <section aria-labelledby="what-h">
+      <h2 id="what-h" class="title">What it does</h2>
+      <div class="tools">
+        <div>
+          <h3><code>search_papers</code></h3>
+          <p>Searches Semantic Scholar.</p>
+        </div>
+        <div>
+          <h3><code>search_arxiv</code></h3>
+          <p>Searches arXiv. The live server offers <code>search_papers</code> only.</p>
+        </div>
+      </div>
+      <p class="under">
+        Results are compact records (title, authors, year, venue, arXiv ID, link and trimmed abstract) sized
+        to fit a model's context.
+      </p>
+      <p class="under">
+        Tool descriptions tell the model when to use each tool. In testing, adding that routing hint stopped
+        Claude from falling back to web search.
+      </p>
+    </section>
+
+    <section aria-labelledby="fit-h">
+      <h2 id="fit-h" class="title">How it fits together</h2>
+      <figure class="diagram">
+        <McpDiagram />
+        <figcaption>
+          Top: how a search request travels. Bottom: how each push to the main branch reaches Azure.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="security-h">
+      <h2 id="security-h" class="title">Security</h2>
+      <dl class="pairs">
+        <div>
+          <dt>Checking tokens</dt>
+          <dd>
+            The server is an OAuth 2.1 resource server. It verifies Auth0-issued JWTs (RS256 signature via
+            JWKS, issuer, audience and expiry) and requires the <code>search:papers</code> scope. It only
+            accepts RS256, which blocks algorithm-swap attacks.
+          </dd>
+        </div>
+        <div>
+          <dt>Failing closed</dt>
+          <dd>
+            Any verification error rejects the request, and the server refuses to start over HTTP without
+            auth configured.
+          </dd>
+        </div>
+        <div>
+          <dt>Screening for prompt injection</dt>
+          <dd>
+            Titles and abstracts from external APIs are stripped of invisible characters and screened for
+            instruction-like text. Matches are withheld and flagged. Both tools are read-only, so injected
+            text can't make the server take actions.
+          </dd>
+        </div>
+        <div>
+          <dt>Host, container and secrets</dt>
+          <dd>
+            DNS-rebinding protection uses an explicit host allowlist, and the container runs as a non-root
+            user. Secrets stay out of code and images, in the Azure secret store in production.
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="pipeline-h">
+      <h2 id="pipeline-h" class="title">Engineering pipeline</h2>
+      <dl class="rows">
+        <div>
+          <dt>Tests</dt>
+          <dd>
+            30 automated tests with about 90% line coverage and mocked HTTP. They include attack cases for
+            the token verifier: expired, wrong audience, wrong issuer, forged signature and HS256 swap.
+          </dd>
+        </div>
+        <div>
+          <dt>CI/CD</dt>
+          <dd>
+            GitHub Actions lints with ruff, runs the tests, builds the Docker image, smoke-tests the running
+            container and publishes it to GitHub Container Registry. It then deploys to Azure Container Apps
+            using OpenID Connect federated credentials, so no cloud passwords are stored in CI, and verifies
+            the live health check.
+          </dd>
+        </div>
+        <div>
+          <dt>Logs</dt>
+          <dd>Structured JSON with per-tool latency and outcome, queryable in Azure Log Analytics.</dd>
+        </div>
+        <div>
+          <dt>Evals</dt>
+          <dd>
+            Weekly retrieval evals against the live API: recall@10 of 1.0 and MRR of 0.9. This is a small
+            smoke-test set of 5 queries.
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="story-h">
+      <h2 id="story-h" class="title">The production story</h2>
+      <div class="story">
+        <h3>It worked on my computer, but not in Azure</h3>
+        <dl>
+          <div>
+            <dt>What went wrong</dt>
+            <dd>
+              After deploying, <code>search_arxiv</code> kept failing in Azure while working locally. The logs
+              showed read timeouts.
+            </dd>
+          </div>
+          <div>
+            <dt>What I found</dt>
+            <dd>
+              Testing from a shell inside the running container showed arXiv returning "429 Rate exceeded"
+              after about 30 seconds, even on the first request, because Azure's outbound traffic comes from
+              IP addresses shared with other customers.
+            </dd>
+          </div>
+          <div>
+            <dt>What changed</dt>
+            <dd>
+              I fixed the error handling (retries with backoff, and readable tool errors that point the model
+              to the other tool), added regression tests, and disabled <code>search_arxiv</code> in the cloud
+              deployment with a feature flag. It was meant to stay enabled locally. A dedicated outbound IP
+              would have fixed it but cost too much for this project.
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <div class="ending">
+        <p>
+          Turning the tool off taught me one more thing. The feature flag was meant to disable <code>search_arxiv</code> only in the cloud, but the line that registered the tool ended up in the wrong place, so it disappeared locally too. All 26 tests still passed, because they called the function directly and never asked the server which tools it offered.
+        </p>
+        <p>
+          A later code review caught it. I moved the registration, then added tests that check the server's tool list with the flag on and off.
+        </p>
+      </div>
+    </section>
+
+    <ProjectEnd
+      stack={stack}
+      dates="December 2026."
+      link={{ href: 'https://github.com/AbyanIrfan/lit-search-mcp', text: 'Code on GitHub', main: true }}
+      status="Live on Azure Container Apps (authenticated endpoint)."
+      next={{ href: '/projects/qaoa-hardware', text: 'QAOA on simulators and IBM hardware' }}
+    />
+  </main>
+</Base>
+
+<style>
+  .opening,
+  .tools {
+    display: grid;
+    gap: 2rem 3rem;
+  }
+  .opening {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  .tools {
+    margin-block: 1.75rem;
+  }
+  .tools > div {
+    padding-top: 1rem;
+    border-top: 2px solid var(--ink);
+  }
+  .project .tools h3 {
+    max-width: none;
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.4rem, 2.8vw, 2rem);
+    letter-spacing: -0.03em;
+  }
+  code {
+    font-family: ui-monospace, Consolas, Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .diagram {
+    margin-top: 2rem;
+  }
+  .project .pairs,
+  .project .rows {
+    margin-top: 2rem;
+  }
+  .project .pairs {
+    gap: 2rem 3rem;
+  }
+  .project .rows {
+    gap: 0;
+    border-top: 2px solid var(--ink);
+  }
+  .rows > div {
+    display: grid;
+    gap: 0.25rem 3rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--pad-line);
+  }
+  .story {
+    display: grid;
+    gap: 0.5rem 3rem;
+    margin-top: 2rem;
+  }
+  .story dl {
+    gap: 1.25rem;
+  }
+  .ending {
+    display: grid;
+    gap: 1rem 3rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--pad-line);
+  }
+  .ending p {
+    font-size: clamp(1.1rem, 1.6vw, 1.25rem);
+    line-height: 1.55;
+  }
+  @media (min-width: 48rem) {
+    .opening {
+      grid-template-columns: 7fr 5fr;
+    }
+    .tools,
+    .pairs {
+      grid-template-columns: 1fr 1fr;
+    }
+    .rows > div {
+      grid-template-columns: 9rem 1fr;
+    }
+    .story,
+    .ending {
+      grid-template-columns: 5fr 7fr;
+    }
+    .ending p {
+      grid-column: 2;
+    }
+  }
+</style>

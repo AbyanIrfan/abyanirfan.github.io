@@ -1,0 +1,48 @@
+---
+/** A request passes a locked gate to reach the papers. Used on the home page and /projects. */
+import { shade } from '../lib/sketch';
+import StepGlyph from './StepGlyph.astro';
+
+interface Props {
+  label?: string;
+}
+const { label } = Astro.props;
+---
+
+<svg viewBox="0 0 440 180" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <path d="M126 96H182M172 87L184 96L172 105M262 96H312M302 87L314 96L302 105" />
+  <rect class="paper" x="10" y="50" width="116" height="92" />
+  <path d="M10 70H126M20 60H21M31 60H32M42 60H43M24 88L34 97L24 106M44 106H70" />
+  <path d="M202 80V60A20 20 0 0 1 242 60V80" />
+  <rect class="paper" x="184" y="80" width="76" height="62" />
+  <path class="blue wash" d={shade(187, 83, 70, 56, 7, 15)} />
+  <circle class="solid" cx="222" cy="105" r="7" /><path class="heavy" d="M222 108V123" />
+  <path class="paper" d="M352 24H424V126H352ZM340 34H412V136H340Z" />
+  <g transform="translate(368 96) scale(1.5)"><StepGlyph step={1} /></g>
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .paper {
+    fill: var(--surface);
+  }
+  .solid {
+    fill: var(--ink);
+  }
+  .blue {
+    stroke: var(--blue-pencil);
+  }
+  .wash {
+    opacity: var(--wash);
+  }
+  .heavy {
+    stroke-width: 4;
+  }
+</style>

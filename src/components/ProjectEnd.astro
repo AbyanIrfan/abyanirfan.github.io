@@ -1,20 +1,23 @@
 ---
 interface Props {
   title?: string;
-  stack: string;
+  /** A sentence, or a list shown as tags. */
+  stack: string | string[];
   dates: string;
-  link?: { href: string; text: string; note?: string };
+  link?: { href: string; text: string; note?: string; main?: boolean };
+  status?: string;
   next: { href: string; text: string };
 }
-const { title = 'Stack and code', stack, dates, link, next } = Astro.props;
+const { title = 'Stack and code', stack, dates, link, status, next } = Astro.props;
 ---
 
 <section class="end" aria-labelledby="end-h">
   <h2 id="end-h" class="title">{title}</h2>
   <div>
-    <p>{stack}</p>
+    {Array.isArray(stack) ? <ul class="tags">{stack.map((s) => <li>{s}</li>)}</ul> : <p>{stack}</p>}
     <p>{dates}</p>
-    {link && <p><a href={link.href}>{link.text}</a>{link.note && ` (${link.note})`}</p>}
+    {link && <p><a class={link.main ? 'btn main' : undefined} href={link.href}>{link.text}</a>{link.note && ` (${link.note})`}</p>}
+    {status && <p class="status">{status}</p>}
   </div>
 </section>
 
@@ -32,6 +35,24 @@ const { title = 'Stack and code', stack, dates, link, next } = Astro.props;
   }
   .end p + p {
     margin-top: 0.5rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    font: 1rem / 1.4 var(--sans);
+  }
+  .tags li {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--muted);
+  }
+  .end .btn {
+    margin-block: 0.75rem 0.25rem;
+  }
+  .status {
+    color: var(--muted);
+    font: 1rem / 1.45 var(--sans);
   }
   .next {
     margin-top: clamp(4rem, 9vw, 7rem);

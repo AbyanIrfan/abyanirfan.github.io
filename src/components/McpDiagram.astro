@@ -1,0 +1,144 @@
+---
+/** How a request reaches the papers, and how a commit reaches Azure. One drawing for wide screens, one for phones. */
+import { shade } from '../lib/sketch';
+
+const stages = [
+  ['git push'],
+  ['lint', '& test'],
+  ['build &', 'smoke test'],
+  ['publish', 'image'],
+  ['OIDC', 'deploy'],
+  ['health', 'check'],
+];
+const label =
+  'Architecture. The MCP client, Claude Code, signs in with Auth0, which issues a JWT back to the client. The client calls lit-search-mcp on Azure Container Apps with a bearer token. The server calls the Semantic Scholar API. A dashed line to the arXiv API is marked local only. Delivery pipeline: git push, lint and test, build and smoke test, publish image, OIDC deploy, health check.';
+const across = (i: number) => 2 + i * 181;
+const down = (i: number) => 598 + i * 62;
+---
+
+<svg class="wide" viewBox="0 0 1056 556" role="img" aria-label={label}>
+  <rect class="paper" x="2" y="4" width="226" height="86" />
+  <text x="115" y="42">Auth0</text><text class="small" x="115" y="68">signs in, issues JWT</text>
+  <path d="M74 214V94M64 106L74 93L84 106M156 90V210M146 198L156 211L166 198" />
+  <text class="small end" x="64" y="158">sign in</text><text class="small start" x="168" y="158">JWT</text>
+  <rect class="paper" x="2" y="214" width="226" height="86" />
+  <text x="115" y="252">MCP client</text><text class="small" x="115" y="278">Claude Code</text>
+
+  <path d="M228 257H424M412 247L425 257L412 267" />
+  <text class="small" x="326" y="240">Bearer token</text>
+
+  <rect class="paper" x="428" y="196" width="284" height="122" />
+  <path class="blue" d={shade(431, 199, 26, 116, 7, 8)} /><path d="M460 196V318" />
+  <text x="586" y="250">lit-search-mcp</text><text class="small" x="586" y="278">Azure Container Apps</text>
+
+  <path d="M712 226L838 160M823 157L840 159L832 174" />
+  <path class="red dash" d="M712 290L832 350" /><path class="red" d="M832 336L840 354L821 355" />
+  <text class="small end" x="768" y="352">local only</text>
+  <rect class="paper" x="844" y="104" width="210" height="80" /><text x="949" y="150">Semantic Scholar API</text>
+  <rect class="paper dashed" x="844" y="322" width="210" height="80" /><text x="949" y="368">arXiv API</text>
+
+  <path class="rule" d="M2 443H1054" />
+  {stages.map((words, i) => (
+    <g transform={`translate(${across(i)} 484)`}>
+      <rect class="paper" width="147" height="70" />
+      <text x="73" y={words.length === 1 ? 42 : 30}>
+        {words.map((w, k) => <tspan x="73" dy={k ? 24 : 0}>{w}</tspan>)}
+      </text>
+      {i < 5 && <path d="M147 35H177M168 26L179 35L168 44" />}
+    </g>
+  ))}
+</svg>
+
+<svg class="narrow" viewBox="0 0 340 960" role="img" aria-label={label}>
+  <rect class="paper" x="50" y="2" width="240" height="70" />
+  <text x="170" y="33">Auth0</text><text class="small" x="170" y="56">signs in, issues JWT</text>
+  <path d="M130 140V76M121 87L130 75L139 87M210 72V136M201 125L210 137L219 125" />
+  <text class="small end" x="118" y="112">sign in</text><text class="small start" x="224" y="112">JWT</text>
+  <rect class="paper" x="50" y="140" width="240" height="70" />
+  <text x="170" y="171">MCP client</text><text class="small" x="170" y="194">Claude Code</text>
+  <path d="M170 210V274M161 263L170 275L179 263" />
+  <text class="small start" x="184" y="248">Bearer token</text>
+  <rect class="paper" x="30" y="278" width="280" height="84" />
+  <path class="blue" d={shade(33, 281, 20, 78, 7, 8)} /><path d="M56 278V362" />
+  <text x="183" y="315">lit-search-mcp</text><text class="small" x="183" y="340">Azure Container Apps</text>
+  <path d="M100 362L82 438M75 425L81 440L93 430" />
+  <path class="red dash" d="M236 362L254 434" /><path class="red" d="M243 429L255 440L261 425" />
+  <text class="small end" x="234" y="408">local only</text>
+  <rect class="paper" x="2" y="444" width="160" height="70" /><text x="82" y="474">Semantic<tspan x="82" dy="22">Scholar API</tspan></text>
+  <rect class="paper dashed" x="178" y="444" width="160" height="70" /><text x="258" y="485">arXiv API</text>
+
+  <path class="rule" d="M2 556H338" />
+  {stages.map((words, i) => (
+    <g transform={`translate(50 ${down(i)})`}>
+      <rect class="paper" width="240" height="40" />
+      <text x="120" y="26">{words.join(' ')}</text>
+      {i < 5 && <path d="M120 40V59M112 51L120 60L128 51" />}
+    </g>
+  ))}
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .paper {
+    fill: var(--surface);
+  }
+  .blue {
+    stroke: var(--blue-pencil);
+  }
+  .red {
+    stroke: var(--red-pencil);
+    stroke-width: 3;
+  }
+  .dash {
+    stroke-dasharray: 9 9;
+  }
+  .dashed {
+    stroke-dasharray: 6 7;
+  }
+  .rule {
+    stroke: var(--pad-line);
+  }
+  text {
+    fill: var(--ink);
+    stroke: none;
+    font: 600 20px var(--sans);
+    text-anchor: middle;
+  }
+  .small {
+    font-size: 19px;
+    font-weight: 400;
+  }
+  .start {
+    text-anchor: start;
+  }
+  .end {
+    text-anchor: end;
+  }
+  .narrow {
+    max-width: 24rem;
+  }
+  .narrow text {
+    font-size: 18px;
+  }
+  .narrow .small {
+    font-size: 16px;
+  }
+  .wide {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .wide {
+      display: block;
+    }
+    .narrow {
+      display: none;
+    }
+  }
+</style>

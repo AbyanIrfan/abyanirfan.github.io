@@ -128,6 +128,11 @@ a:hover {
   cursor: pointer;
 }
 
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+}
+
 .btn.main,
 .btn[aria-pressed='true'] {
   background-color: var(--action);
