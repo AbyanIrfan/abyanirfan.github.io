@@ -1,0 +1,46 @@
+---
+interface Props {
+  accepted: boolean;
+}
+const { accepted } = Astro.props;
+---
+
+<span class="stamp" data-stamp data-accepted={String(accepted)}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="yes" d="M4 13L10 19L20 5" /><path class="no" d="M5 5L19 19M19 5L5 19" /></svg>
+  <span data-word>{accepted ? 'Accepted' : 'Rejected'}</span>
+</span>
+
+<style is:global>
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 1rem 0.45rem 0.8rem;
+    border: 3px solid var(--red-pencil);
+    outline: 1.5px solid var(--red-pencil);
+    outline-offset: 3px;
+    color: var(--ink);
+    font: 700 1.6rem / 1.1 var(--sans);
+    letter-spacing: -0.01em;
+    transform: rotate(-3deg);
+  }
+  .stamp[data-accepted='true'] {
+    border-color: var(--blue-pencil);
+    outline-color: var(--blue-pencil);
+  }
+  .stamp svg {
+    width: 1.6rem;
+    fill: none;
+    stroke: var(--red-pencil);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .stamp[data-accepted='true'] svg {
+    stroke: var(--blue-pencil);
+  }
+  .stamp[data-accepted='true'] .no,
+  .stamp[data-accepted='false'] .yes {
+    display: none;
+  }
+</style>

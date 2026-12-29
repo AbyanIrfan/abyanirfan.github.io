@@ -1,0 +1,87 @@
+---
+/** Seven stocks as dots, with pencil lines for swap pairs. Tech is round and energy is square. */
+import { dots, HEIGHT, line, WIDTH } from '../lib/mixer-board';
+import { bySector, crosses, type Pair } from '../lib/mixer-judge';
+
+interface Props {
+  label: string;
+  /** Written inside each dot. */
+  inside: string[];
+  /** Written next to each dot. */
+  under?: string[];
+  areas: [string, string];
+  pairs: Pair[];
+}
+const { label, inside, under, areas, pairs } = Astro.props;
+---
+
+<svg class="board" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={label}>
+  <g class="two">
+    <rect class="area" x="2" y="2" width="356" height="230" rx="12" />
+    <rect class="area" x="2" y="244" width="356" height="134" rx="12" />
+    <text class="area-name" x="16" y="26">{areas[0]}</text>
+    <text class="area-name" x="16" y="366">{areas[1]}</text>
+  </g>
+  <g class="one">
+    <rect class="area" x="2" y="2" width="356" height="376" rx="12" />
+    <text class="area-name" x="16" y="26">Pick any 3 of 7</text>
+  </g>
+  <g data-lines>
+    {pairs.map((pair) => <path class:list={['link', { cross: crosses(bySector, pair) }]} d={line(pair)} />)}
+  </g>
+  {dots.map(([x, y], i) => (
+    <g class="dot" data-dot={i} transform={`translate(${x} ${y})`}>
+      <circle class:list={['shape', { energy: i > 3 }]} r="25" />
+      {i > 3 && <rect class="shape square" x="-25" y="-23" width="50" height="46" />}
+      <text class="in" y="5.5">{inside[i]}</text>
+      {under && <text class="below" y={i === 1 || i === 3 ? -33 : 42}>{under[i]}</text>}
+    </g>
+  ))}
+</svg>
+
+<style is:global>
+  .board {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .board text {
+    fill: var(--ink);
+    stroke: none;
+    font: 600 16px var(--sans);
+  }
+  .board .area {
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 6;
+  }
+  .board .one,
+  .board .shape.energy {
+    display: none;
+  }
+  .board .shape {
+    fill: var(--surface);
+  }
+  .board .in,
+  .board .below {
+    text-anchor: middle;
+  }
+  .board .below {
+    stroke: var(--surface);
+    stroke-width: 5;
+    paint-order: stroke;
+    font-size: 15px;
+  }
+  .board .link {
+    stroke-width: 3;
+  }
+  .board .cross {
+    stroke: var(--red-pencil);
+    stroke-width: 4;
+    stroke-dasharray: 9 8;
+  }
+</style>

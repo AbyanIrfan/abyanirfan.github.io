@@ -1,0 +1,235 @@
+---
+/** Step through saved runs of the designer. Without JavaScript, every attempt is listed. */
+import { claudeSector, connected, missingLink, oneLine } from '../lib/mixer-board';
+import type { Pair } from '../lib/mixer-judge';
+import MixerBoard from './MixerBoard.astro';
+import Stamp from './Stamp.astro';
+
+interface Attempt {
+  pairs: Pair[];
+  design: string;
+  /** Lean's message, word for word, when it rejects. */
+  reply?: string;
+}
+const runs: { key: string; name: string; note: string; under: string[]; attempts: Attempt[] }[] = [
+  {
+    key: 'demo',
+    name: 'Scripted demo (no AI)',
+    note: 'These three designs were written by hand, mistakes included, to show how the repair loop works. The replies are from Lean.',
+    under: ['tech 1', 'tech 2', 'tech 3', 'tech 4', 'energy 1', 'energy 2', 'energy 3'],
+    attempts: [
+      {
+        pairs: oneLine,
+        design: 'Connect all seven assets in one line.',
+        reply: 'Pair (3, 4) swaps across two groups, which can break both budgets.',
+      },
+      {
+        pairs: missingLink,
+        design: 'Remove the swap between tech and energy.',
+        reply: 'Positions 0 and 2 are in the same group, but no path of swaps joins them.',
+      },
+      { pairs: connected, design: 'Connect each group in its own line.' },
+    ],
+  },
+  {
+    key: 'claude',
+    name: 'Real run with Claude',
+    note: 'claude-sonnet-5-6, December 29, 2026. Same rule, with real tickers. Lean accepted the first attempt, so there was nothing to repair.',
+    under: ['AAPL', 'MSFT', 'NVDA', 'AVGO', 'XOM', 'CVX', 'COP'],
+    attempts: [{ pairs: claudeSector, design: 'A ring of swaps in each group.' }],
+  },
+];
+const list = (pairs: Pair[]) => pairs.map((p) => p.join('-')).join(', ');
+---
+
+<div class="replay" data-replay>
+  <div class="runs needs-js" role="group" aria-label="Choose a run">
+    {runs.map((r, i) => (
+      <button type="button" class="btn pick" data-run={r.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" /><path d="M6 10.5L9 13.5L14.5 6.5" /></svg>
+        {r.name}
+      </button>
+    ))}
+  </div>
+  {runs.map((r, k) => (
+    <div class:list={['run', { later: k > 0 }]} data-of={r.key}>
+      <h4>{r.name}</h4>
+      <p>{r.note}</p>
+      <ol>
+        {r.attempts.map((a, i) => (
+          <li class:list={{ later: i > 0 }} data-attempt>
+            <MixerBoard
+              label={`Swap pairs ${list(a.pairs)}, drawn as lines between seven numbered dots.`}
+              inside={['0', '1', '2', '3', '4', '5', '6']}
+              under={r.under}
+              areas={['Tech: pick 2 of 4', 'Energy: pick 1 of 3']}
+              pairs={a.pairs}
+            />
+            <div>
+              <h5>Attempt {i + 1} of {r.attempts.length}</h5>
+              <dl>
+                <div>
+                  <dt>{i ? 'The repair' : 'The design'}</dt>
+                  <dd>{a.design}</dd>
+                  <dd class="pairs">Start 1100100. Pairs {list(a.pairs)}.</dd>
+                </div>
+                <div>
+                  <dt>Lean's reply</dt>
+                  <dd><Stamp accepted={!a.reply} /></dd>
+                  {a.reply && <dd>"{a.reply}"</dd>}
+                </div>
+              </dl>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {r.attempts.length > 1 && (
+        <div class="steps needs-js">
+          <button type="button" class="btn" data-step="-1">Previous attempt</button>
+          <button type="button" class="btn main" data-step="1">Next attempt</button>
+        </div>
+      )}
+    </div>
+  ))}
+  <p class="sr" role="status" data-said></p>
+</div>
+
+<style>
+  .runs,
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .runs {
+    margin-bottom: 1.25rem;
+  }
+  .steps {
+    margin-top: 1.5rem;
+  }
+  .steps .btn:disabled {
+    border: 2px dashed var(--muted);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: default;
+    opacity: 0.6;
+    transform: none;
+  }
+  .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .pick svg {
+    width: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pick path {
+    visibility: hidden;
+  }
+  .pick[aria-pressed='true'] path {
+    visibility: visible;
+  }
+  h4,
+  h5 {
+    margin: 0 0 0.35rem;
+    font: 600 1.25rem / 1.3 var(--sans);
+  }
+  :global(.js) h4,
+  :global(.js) .replay:not([data-ready]) .later,
+  [hidden] {
+    display: none;
+  }
+  .run + .run {
+    margin-top: 3rem;
+  }
+  :global(.js) .run + .run {
+    margin-top: 0;
+  }
+  ol {
+    display: grid;
+    gap: 3rem;
+    margin-top: 1.5rem;
+  }
+  li {
+    display: grid;
+    gap: 1.5rem 3.5rem;
+  }
+  li[hidden] {
+    display: none;
+  }
+  li :global(.board) {
+    max-width: 26rem;
+  }
+  .project dl {
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+  dd :global(.stamp) {
+    margin: 0.75rem 0 0.75rem 5px;
+    font-size: 1.35rem;
+  }
+  .project .pairs {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font: 1rem / 1.45 var(--sans);
+  }
+  @media (min-width: 48rem) {
+    li {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-replay]');
+
+  if (root) {
+    const runs = [...root.querySelectorAll<HTMLElement>('[data-of]')];
+    const said = root.querySelector('[data-said]')!;
+    const at = new Map(runs.map((run) => [run, 0]));
+
+    const show = (run: HTMLElement, say = true) => {
+      runs.forEach((r) => (r.hidden = r !== run));
+      const attempts = [...run.querySelectorAll<HTMLElement>('[data-attempt]')];
+      const i = at.get(run)!;
+      attempts.forEach((a, k) => (a.hidden = k !== i));
+      run.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => {
+        const off = !attempts[i + Number(b.dataset.step)];
+        // Keep keyboard focus on a button that still works.
+        if (off && b === document.activeElement) {
+          run.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((other) => {
+            if (other !== b) {
+              other.disabled = false;
+              other.focus();
+            }
+          });
+        }
+        b.disabled = off;
+      });
+      if (say) said.textContent = attempts[i].querySelector('h5')!.parentElement!.innerText.replace(/\s+/g, ' ');
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-run]').forEach((button) =>
+      button.addEventListener('click', () => {
+        root.querySelectorAll('[data-run]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        show(runs.find((r) => r.dataset.of === button.dataset.run)!);
+      }),
+    );
+    runs.forEach((run) =>
+      run.querySelectorAll<HTMLElement>('[data-step]').forEach((button) =>
+        button.addEventListener('click', () => {
+          at.set(run, at.get(run)! + Number(button.dataset.step));
+          show(run);
+        }),
+      ),
+    );
+    show(runs[0], false);
+    root.dataset.ready = '';
+  }
+</script>

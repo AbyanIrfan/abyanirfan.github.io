@@ -1,0 +1,418 @@
+---
+/** "Can you get past the judge?" Link stocks by hand and see what the checker says. */
+import { connected, dots, HEIGHT, WIDTH } from '../lib/mixer-board';
+import MixerBoard from './MixerBoard.astro';
+import Stamp from './Stamp.astro';
+
+const tickers = ['AAPL', 'MSFT', 'NVDA', 'AVGO', 'XOM', 'CVX', 'COP'];
+const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
+const presets = [
+  ['none', 'No swaps'],
+  ['line', 'One long line'],
+  ['missing', 'Missing link'],
+  ['claude', 'What Claude proposed'],
+];
+---
+
+<div class="puzzle" data-puzzle data-tickers={tickers.join()}>
+  <div class="controls needs-js">
+    <div class="set">
+      <p id="rule-label">The rule</p>
+      <div class="buttons" role="group" aria-labelledby="rule-label">
+        {[['sector', 'By sector'], ['any', 'Any 3 of 7']].map(([key, text], i) => (
+          <button type="button" class="btn pick" data-rule={key} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" /><path d="M6 10.5L9 13.5L14.5 6.5" /></svg>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="set">
+      <p id="preset-label">Draw one for me</p>
+      <div class="buttons" role="group" aria-labelledby="preset-label">
+        {presets.map(([key, text]) => <button type="button" class="btn" data-preset={key}>{text}</button>)}
+      </div>
+    </div>
+  </div>
+
+  <div class="table">
+    <div class="verdict">
+      <Stamp accepted={true} />
+      <p class="count" data-count>Swaps can reach 18 of 18 valid choices.</p>
+    </div>
+
+    <div class="play">
+      <div class="stage">
+        <MixerBoard
+          label="Seven stocks as dots. Tech: AAPL, MSFT, NVDA and AVGO, drawn as circles. Energy: XOM, CVX and COP, drawn as squares. Lines between dots are swap pairs."
+          inside={tickers}
+          areas={['Tech: pick 2 of 4', 'Energy: pick 1 of 3']}
+          pairs={connected}
+        />
+        {dots.map(([x, y], i) => (
+          <button type="button" class="hit needs-js" data-stock={i} aria-pressed="false" aria-label={tickers[i]}
+            style={`left:${pct(x, WIDTH)};top:${pct(y, HEIGHT)}`} />
+        ))}
+      </div>
+      <div class="under-board needs-js">
+        <p data-hint></p>
+        <button type="button" class="btn" data-clear>Clear</button>
+      </div>
+    </div>
+
+    <div class="why">
+      <div data-why>
+        <p>
+          In this design every swap stays inside one sector, and a path of swaps joins every pair of stocks
+          in the same sector. That is what the checker looks for.
+        </p>
+      </div>
+      <dl class="facts">
+        <div><dt>Starting choice</dt><dd data-start>AAPL, MSFT, XOM</dd></div>
+        <div>
+          <dt>Swap pairs</dt>
+          <dd data-pairs>AAPL and MSFT, MSFT and NVDA, NVDA and AVGO, XOM and CVX, CVX and COP</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+  <p class="sr" role="status" data-said></p>
+</div>
+
+<style is:global>
+  .puzzle .controls {
+    display: grid;
+    gap: 1rem 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .puzzle .set > p {
+    margin-bottom: 0.5rem;
+    font: 600 1rem / 1.4 var(--sans);
+  }
+  .puzzle .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .puzzle .btn {
+    padding-inline: 1rem;
+  }
+  .puzzle .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .puzzle .pick svg {
+    width: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .puzzle .pick path {
+    visibility: hidden;
+  }
+  .puzzle .pick[aria-pressed='true'] path {
+    visibility: visible;
+  }
+  .puzzle .table {
+    display: grid;
+    gap: 1.5rem 3.5rem;
+  }
+  .puzzle .verdict {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding-left: 0;
+  }
+  .puzzle .stamp {
+    margin-left: 5px;
+  }
+  .puzzle .count {
+    font: 600 1.05rem / 1.35 var(--sans);
+  }
+  .puzzle .play {
+    max-width: 31rem;
+  }
+  .puzzle .stage {
+    position: relative;
+  }
+  .puzzle .hit {
+    position: absolute;
+    width: 15.5%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+  }
+  .puzzle .hit:nth-of-type(n + 5) {
+    border-radius: 4px;
+  }
+  .puzzle .under-board {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    margin-top: 0.75rem;
+    font: 1rem / 1.4 var(--sans);
+  }
+  /* The drawing in the page is for visitors without JavaScript; the puzzle starts empty. */
+  .js .puzzle:not([data-ready]) :is([data-lines], .verdict, .why) {
+    visibility: hidden;
+  }
+  .puzzle[data-rule='any'] .board :is(.two, .square) {
+    display: none;
+  }
+  .puzzle[data-rule='any'] .board :is(.one, .energy) {
+    display: inline;
+  }
+  .puzzle .picked .shape {
+    fill: var(--action);
+    stroke-width: 4;
+  }
+  .puzzle .picked text {
+    fill: var(--on-action);
+  }
+  @media (hover: hover) {
+    .puzzle .board .dot.over .shape {
+      stroke-width: 4;
+    }
+  }
+  .puzzle .wash {
+    stroke: var(--blue-pencil);
+    stroke-width: 13;
+    opacity: var(--wash);
+    stroke-dasharray: 1;
+  }
+  .puzzle .why p + p,
+  .puzzle .why ul + p {
+    margin-top: 0.75rem;
+  }
+  .puzzle .why ul {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .puzzle .why li {
+    max-width: var(--measure);
+    padding-left: 1rem;
+    border-left: 3px solid var(--red-pencil);
+  }
+  .project .puzzle .facts {
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--pad-line);
+  }
+  .puzzle .facts dd {
+    font: 1rem / 1.45 var(--sans);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .puzzle .lands {
+      animation: stamp-lands 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+    .puzzle .wash {
+      animation: wash-in 0.7s ease-out backwards;
+    }
+  }
+  @keyframes stamp-lands {
+    from {
+      opacity: 0;
+      transform: rotate(-10deg) scale(1.7);
+    }
+  }
+  @keyframes wash-in {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @media (min-width: 48rem) {
+    .puzzle .table {
+      grid-template: 'play verdict' auto 'play why' 1fr / 1fr 1fr;
+    }
+    .puzzle .verdict {
+      grid-area: verdict;
+    }
+    .puzzle .play {
+      grid-area: play;
+    }
+    .puzzle .why {
+      grid-area: why;
+      min-height: 24rem;
+    }
+  }
+  @media (min-width: 62rem) {
+    .puzzle .controls {
+      grid-template-columns: auto 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { claudeAny, claudeSector, line, missingLink, oneLine } from '../lib/mixer-board';
+  import {
+    anyThree, breakingExample, bySector, counts, crosses, judge, reachable, validChoices, type Choice, type Pair,
+  } from '../lib/mixer-judge';
+
+  const root = document.querySelector<HTMLElement>('[data-puzzle]');
+
+  if (root) {
+    const $ = <T extends Element = HTMLElement>(q: string) => root.querySelector<T>(q)!;
+    const all = (q: string) => root.querySelectorAll<HTMLElement>(q);
+    const tickers = root.dataset.tickers!.split(',');
+    const stamp = $('[data-stamp]');
+    const said = $('[data-said]');
+    let rule = bySector;
+    let pairs: Pair[] = [];
+    let first = -1;
+    let accepted = false;
+
+    const names = (choice: Choice) => tickers.filter((_, i) => choice[i]).join(', ');
+    const both = ([a, b]: Pair) => `${tickers[a]} and ${tickers[b]}`;
+    const same = (p: Pair, q: Pair) => (p[0] === q[0] && p[1] === q[1]) || (p[0] === q[1] && p[1] === q[0]);
+
+    const make = (tag: string, text: string) => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      return el;
+    };
+    const path = (cls: string, d: string) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      el.setAttribute('class', cls);
+      el.setAttribute('d', d);
+      el.setAttribute('pathLength', '1');
+      return el;
+    };
+
+    const showPick = () => {
+      all('[data-stock]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === first)));
+      all('[data-dot]').forEach((g, i) => g.classList.toggle('picked', i === first));
+      $('[data-hint]').textContent =
+        first < 0
+          ? 'Select two stocks to link them. Select the same two again to remove the line.'
+          : `${tickers[first]} selected. Now select a second stock.`;
+    };
+
+    const show = (action = '') => {
+      const verdict = judge(rule, pairs);
+      const total = validChoices(rule).length;
+      const reach = reachable(rule, pairs);
+      const count = `Swaps can reach ${reach} of ${total} valid choices.`;
+      const sectors = rule === bySector;
+      const problems: string[] = [];
+      const why = $('[data-why]');
+      why.replaceChildren();
+
+      if (verdict.crossGroup) {
+        const pair = verdict.crossGroup;
+        const { before, after } = breakingExample(rule, pair)!;
+        const [tech, energy] = counts(rule, after);
+        problems.push(
+          `${both(pair)} are in different sectors, so swapping them can break the rule. For example, ` +
+            `${names(before)} follows the rule. Swap ${both(pair)} and it becomes ${names(after)}: ` +
+            `${tech} tech and ${energy} energy.`,
+        );
+      }
+      if (verdict.gap) {
+        problems.push(`No path of swaps joins ${both(verdict.gap)}${sectors ? ', and they are in the same sector' : ''}.`);
+      }
+      if (problems.length) {
+        const list = document.createElement('ul');
+        list.append(...problems.map((p) => make('li', p)));
+        why.append(list);
+        if (reachable(rule, pairs, true) < reach) {
+          why.append(make('p', 'Some of those valid choices can only be reached by passing through one that breaks the rule.'));
+        } else if (verdict.crossGroup && reach === total) {
+          why.append(make('p', 'Reaching every valid choice is not enough. The swaps must also never break the rule.'));
+        }
+      } else {
+        why.append(
+          make(
+            'p',
+            'When Lean accepts a design like this, its proof guarantees that no circuit built from these swaps can break the rule, and that swaps can turn the starting choice into every other valid one.',
+          ),
+        );
+      }
+
+      const lines = $('[data-lines]');
+      lines.replaceChildren(
+        ...(verdict.accepted ? pairs.map((p) => path('wash', line(p))) : []),
+        ...pairs.map((p) => {
+          const el = path(crosses(rule, p) ? 'link cross' : 'link', line(p));
+          el.removeAttribute('pathLength'); // The dashes are measured in drawing units.
+          return el;
+        }),
+      );
+
+      stamp.dataset.accepted = String(verdict.accepted);
+      $('[data-word]').textContent = verdict.accepted ? 'Accepted' : 'Rejected';
+      stamp.classList.toggle('lands', verdict.accepted && !accepted);
+      accepted = verdict.accepted;
+      $('[data-count]').textContent = count;
+      $('[data-start]').textContent = names(rule.start);
+      $('[data-pairs]').textContent = pairs.length ? pairs.map(both).join(', ') : 'None yet';
+      if (action) said.textContent = `${action} ${accepted ? 'Accepted.' : `Rejected. ${problems.join(' ')}`} ${count}`;
+      showPick();
+    };
+
+    all('[data-stock]').forEach((button, i) => {
+      const dot = root.querySelector(`[data-dot="${i}"]`)!;
+      button.addEventListener('pointerenter', () => dot.classList.add('over'));
+      button.addEventListener('pointerleave', () => dot.classList.remove('over'));
+      button.addEventListener('click', () => {
+        if (first < 0 || first === i) {
+          first = first === i ? -1 : i;
+          showPick();
+          said.textContent = first < 0 ? `${tickers[i]} no longer selected.` : `${tickers[i]} selected. Now select a second stock.`;
+          return;
+        }
+        const pair: Pair = first < i ? [first, i] : [i, first];
+        const had = pairs.some((p) => same(p, pair));
+        pairs = had ? pairs.filter((p) => !same(p, pair)) : [...pairs, pair];
+        first = -1;
+        show(`${had ? 'Removed the line between' : 'Linked'} ${both(pair)}.`);
+      });
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || first < 0) return;
+      said.textContent = `${tickers[first]} no longer selected.`;
+      first = -1;
+      showPick();
+    });
+
+    all('[data-rule]').forEach((button) =>
+      button.addEventListener('click', () => {
+        rule = button.dataset.rule === 'any' ? anyThree : bySector;
+        root.dataset.rule = button.dataset.rule;
+        all('[data-rule]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        first = -1;
+        show(`Rule: ${button.textContent!.trim()}.`);
+      }),
+    );
+    all('[data-preset]').forEach((button) =>
+      button.addEventListener('click', () => {
+        const drawings: Record<string, Pair[]> = {
+          none: [],
+          line: oneLine,
+          missing: missingLink,
+          claude: rule === anyThree ? claudeAny : claudeSector,
+        };
+        pairs = [...drawings[button.dataset.preset!]];
+        first = -1;
+        show(`${button.textContent!.trim()}.`);
+      }),
+    );
+    $('[data-clear]').addEventListener('click', () => {
+      pairs = [];
+      first = -1;
+      show('Cleared.');
+    });
+
+    show();
+    root.dataset.ready = '';
+  }
+</script>

@@ -1,6 +1,7 @@
 ---
 import BellDrawing from '../components/BellDrawing.astro';
 import McpSketch from '../components/McpSketch.astro';
+import MixerSketch from '../components/MixerSketch.astro';
 import NoiseDrawing from '../components/NoiseDrawing.astro';
 import PipelineDrawing from '../components/PipelineDrawing.astro';
 import Screenshots from '../components/Screenshots.astro';
@@ -89,6 +90,25 @@ const roles = [
             <a href="https://github.com/AbyanIrfan/agentic_qaoa_portfolio_optimization">Code on GitHub</a>
           </p>
         </div>
+      </article>
+
+      <article class="mixer">
+        <div class="text">
+          <h3><a href="/projects/prove-it-mixer">Prove-it mixer</a></h3>
+          <p>
+            An AI designs part of a quantum circuit. A proof checker accepts it or says what is wrong.
+          </p>
+          <p>You can draw a design yourself and see whether it passes.</p>
+          <div class="meta">
+            <p>December 2026</p>
+            <p>Lean 4, Python, Claude API, Qiskit</p>
+            <p><a href="https://github.com/AbyanIrfan/prove-it-mixer">Code on GitHub</a></p>
+          </div>
+        </div>
+        <figure>
+          <MixerSketch label="Four round dots and three square dots, linked by lines within each group, next to a stamp with a tick." />
+          <figcaption>Lines are swaps the circuit may make. They stay inside each group.</figcaption>
+        </figure>
       </article>
 
       <article class="mcp">
@@ -353,6 +373,7 @@ const roles = [
   }
 
   .mcp,
+  .mixer,
   .hardware,
   .teaching {
     display: grid;
@@ -408,7 +429,8 @@ const roles = [
       gap: 4rem;
       align-items: center;
     }
-    .mcp {
+    .mcp,
+    .mixer {
       grid-template-columns: 1fr 1fr;
       gap: 4rem;
       align-items: center;

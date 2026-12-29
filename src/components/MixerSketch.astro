@@ -1,0 +1,50 @@
+---
+/** Linked dots and an approval stamp. Used on the home page and /projects. */
+import { shade, stroke } from '../lib/sketch';
+
+interface Props {
+  label?: string;
+}
+const { label } = Astro.props;
+const round: [number, number][] = [[42, 46], [132, 34], [146, 112], [50, 126]];
+const square: [number, number][] = [[212, 40], [262, 92], [204, 138]];
+const links = [[round[0], round[1]], [round[1], round[2]], [round[2], round[3]], [square[0], square[1]], [square[1], square[2]]];
+---
+
+<svg viewBox="0 0 440 180" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  {links.map(([a, b], i) => <path class="heavy" d={stroke(a, b, 1.6, 20 + i, 24)} />)}
+  {round.map(([x, y]) => <circle class="paper" cx={x} cy={y} r="19" />)}
+  {square.map(([x, y]) => <rect class="paper" x={x - 17} y={y - 17} width="34" height="34" />)}
+  <g transform="translate(364 90) rotate(-8)">
+    <rect class="paper" x="-58" y="-46" width="116" height="92" />
+    <path class="blue wash" d={shade(-54, -42, 108, 84, 8, 31)} />
+    <rect x="-51" y="-39" width="102" height="78" />
+    <path class="tick" d="M-26 3L-7 22L28-22" />
+  </g>
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .paper {
+    fill: var(--surface);
+  }
+  .heavy {
+    stroke-width: 3;
+  }
+  .blue {
+    stroke: var(--blue-pencil);
+  }
+  .wash {
+    opacity: var(--wash);
+  }
+  .tick {
+    stroke-width: 7;
+  }
+</style>

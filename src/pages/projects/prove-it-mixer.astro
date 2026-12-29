@@ -1,0 +1,433 @@
+---
+import MixerPuzzle from '../../components/MixerPuzzle.astro';
+import MixerReplay from '../../components/MixerReplay.astro';
+import ProjectEnd from '../../components/ProjectEnd.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import Base from '../../layouts/Base.astro';
+import '../../styles/project.css';
+
+const stack = ['Lean 4', 'Python', 'Claude API', 'Qiskit', 'NumPy', 'SciPy', 'yfinance', 'pytest', 'uv', 'GitHub Actions'];
+
+const run = [
+  ['Describe', 'You write the rule in plain language.'],
+  ['Confirm', 'Claude turns it into groups with exact budgets, and you say whether they are right. After that, the AI cannot change them.'],
+  ['Design', 'Claude proposes a starting choice and a list of swap pairs.'],
+  ['Check', 'Lean, a proof checker, judges the design. If it fails, the reasons go back to Claude, which gets up to 4 attempts.'],
+  ['Certify', 'An accepted design gets a certificate: a small Lean file that proves the guarantees for that exact design.'],
+  ['Simulate', 'Qiskit simulates QAOA with the approved mixer, using returns and covariance (how stocks move together) worked out from real prices.'],
+];
+
+const results = [
+  {
+    rule: 'By sector',
+    note: '18 valid choices',
+    rows: [
+      ['QAOA', 58.8, 0.939],
+      ['Mixer only', 3.8, 0.549],
+      ['Guessing', 5.6, 0.481],
+    ],
+    said: 'It found the best choice: AAPL, AVGO and XOM was also the choice QAOA was most likely to give.',
+  },
+  {
+    rule: 'Any 3 of 7',
+    note: '35 valid choices',
+    rows: [
+      ['QAOA', 1.0, 0.791],
+      ['Mixer only', 1.5, 0.605],
+      ['Guessing', 2.9, 0.54],
+    ],
+    said: 'It missed. The best choice was AVGO, XOM and CVX, but QAOA was most likely to give AVGO, CVX and COP. Its choices were better than guessing on average, yet it found the single best one less often than guessing would.',
+  },
+] as { rule: string; note: string; rows: [string, number, number][]; said: string }[];
+---
+
+<Base
+  title="Prove-it mixer, by Abyan Khabir Irfan"
+  description="An AI designs part of a quantum circuit, and a proof checker accepts it or says what is wrong. Try to get your own design past the judge."
+>
+  <header class="wrap project">
+    <SiteHeader />
+    <h1>Prove-it mixer</h1>
+    <div class="opening">
+      <p class="big-text lead">
+        Say you want exactly 2 of 4 tech stocks and 1 of 3 energy stocks. A quantum algorithm called QAOA can
+        search for a good set. Here an AI designs the part of its circuit that has to keep to your rule, and a
+        proof checker called Lean accepts the design or says what is wrong.
+      </p>
+      <div>
+        <h2 class="small-title">What a mixer is</h2>
+        <p>
+          The part of QAOA that moves from one choice to another. Here it is a list of swap pairs, and each
+          one exchanges the picks at two positions. A bad list can break the rule, or leave some valid
+          choices out of reach.
+        </p>
+      </div>
+      <div>
+        <h2 class="small-title">Why I built it</h2>
+        <p>
+          I wanted one project that combined Lean, AI and quantum computing. The mathematics was already
+          known. I formalized it and turned it into a working tool.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap project">
+    <section aria-labelledby="judge-h">
+      <h2 id="judge-h" class="title">Can you get past the judge?</h2>
+      <p class="under">
+        Build a mixer by hand. Each line you draw is a swap the circuit may make, and the judge checks your
+        design after every change.
+      </p>
+      <p class="under real">
+        This is a small version of the checker that runs in your browser. The real one is written in Lean and
+        has a proof behind it.
+      </p>
+      <MixerPuzzle />
+    </section>
+
+    <section aria-labelledby="run-h">
+      <h2 id="run-h" class="title">How a run goes</h2>
+      <ol class="run">
+        {run.map(([name, text], i) => <li><h3>{i + 1}. {name}</h3><p>{text}</p></li>)}
+      </ol>
+    </section>
+
+    <section aria-labelledby="replay-h">
+      <h2 id="replay-h" class="title">Replay a run</h2>
+      <p class="under gap">
+        Both runs use the rule from the start of this page. Lean counts positions from 0, so the dots are
+        numbered the same way.
+      </p>
+      <MixerReplay />
+    </section>
+
+    <section aria-labelledby="proof-h">
+      <h2 id="proof-h" class="title">What the proof covers</h2>
+      <div class="covers">
+        <div>
+          <h3>Proved</h3>
+          <p>For every design Lean accepts (theorem <code>accept_certified</code>):</p>
+          <ul>
+            <li>The starting choice follows the rule.</li>
+            <li>No circuit built from those swap pairs can break the rule, at any depth, in any order and with any angles.</li>
+            <li>Swaps can turn the starting choice into every other valid choice.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Not proved</h3>
+          <p>These sit outside the proof:</p>
+          <ul>
+            <li>That the AI understood the request. This is why a person confirms the rules.</li>
+            <li>That extra wishes were followed.</li>
+            <li>That QAOA finds the best choice.</li>
+            <li>Anything about hardware noise. The proof is about an ideal circuit.</li>
+            <li>That the Qiskit code matches the Lean model. A test compares the swap gate with the model, but a test is not a proof.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="results-h">
+      <h2 id="results-h" class="title">Two simulations, one hit and one miss</h2>
+      <p class="under">
+        I ran QAOA under each rule at depth 3, with risk weighted at q = 0.5, on Yahoo Finance prices from
+        December 29, 2024 to December 29, 2026.
+      </p>
+      <div class="results">
+        {results.map((r) => (
+          <div>
+            <table>
+              <caption><strong>{r.rule}</strong> {r.note}</caption>
+              <thead>
+                <tr><td></td><th scope="col">Chance of the best choice</th><th scope="col">Approximation ratio</th></tr>
+              </thead>
+              <tbody>
+                {r.rows.map(([name, chance, ratio]) => (
+                  <tr class:list={{ qaoa: name === 'QAOA' }}>
+                    <th scope="row">{name}</th>
+                    <td>{chance.toFixed(1)}%<span class="bar" style={`--v:${chance / 100}`} /></td>
+                    <td>{ratio.toFixed(3)}<span class="bar" style={`--v:${ratio}`} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>{r.said}</p>
+          </div>
+        ))}
+      </div>
+      <p class="notice">
+        This is one isolated run on past data, made to demonstrate the method. It is not a recommendation of what to invest in.
+      </p>
+      <dl class="rows">
+        <div>
+          <dt>Reading the table</dt>
+          <dd>
+            The approximation ratio is 1 for the best valid choice and 0 for the worst. "Mixer only" is QAOA
+            with its cost gate, the part that knows about returns and risk, switched off. It shows how much
+            that gate adds.
+          </dd>
+        </div>
+        <div>
+          <dt>Keeping to the rule</dt>
+          <dd>
+            The chance of breaking a budget was 0 in both. The simulation starts from an equal mix of all
+            valid choices instead of a single one, and a second Lean proof covers that start.
+          </dd>
+        </div>
+        <div>
+          <dt>What it doesn't show</dt>
+          <dd>
+            Any quantum advantage. These problems are small enough to solve by checking every choice. The
+            simulation is exact, with no noise and no sampling.
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="stories-h">
+      <h2 id="stories-h" class="title">What went wrong, and what I learned</h2>
+      <article>
+        <h3>The 100% that was too good</h3>
+        <dl>
+          <div>
+            <dt>What went wrong</dt>
+            <dd>My first simulation found the best portfolio 100% of the time, with only one round of the circuit.</dd>
+          </div>
+          <div>
+            <dt>What I found</dt>
+            <dd>
+              It started from a single choice. At certain angles the swap gates just shuffled that choice onto
+              the answer, even with the cost gate off.
+            </dd>
+          </div>
+          <div>
+            <dt>What changed</dt>
+            <dd>
+              It now starts from an equal mix of all valid choices, and always reports the "mixer only"
+              comparison. A test guards against the shortcut.
+            </dd>
+          </div>
+        </dl>
+      </article>
+      <article>
+        <h3>Verified, but not what I meant</h3>
+        <dl>
+          <div>
+            <dt>What went wrong</dt>
+            <dd>
+              I asked the AI to keep "stock 2" out of swaps. It protected position 2, which is stock 3, and
+              Lean accepted the design.
+            </dd>
+          </div>
+          <div>
+            <dt>What I found</dt>
+            <dd>
+              Positions count from 0, and the AI had not been told the stock names. Lean was right to accept:
+              the design was safe, and wishes are not checked.
+            </dd>
+          </div>
+          <div>
+            <dt>What changed</dt>
+            <dd>
+              The AI now gets the name at each position. I also learned that a proof only covers what its
+              specification says.
+            </dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+
+    <section aria-labelledby="more-h">
+      <h2 id="more-h" class="title">Checks, credits and next steps</h2>
+      <dl class="rows">
+        <div>
+          <dt>On every push</dt>
+          <dd>
+            GitHub Actions rebuilds every proof, rejects unfinished ones (marked <code>sorry</code> in Lean)
+            and runs 29 tests.
+          </dd>
+        </div>
+        <div>
+          <dt>Credits</dt>
+          <dd>
+            I developed the proofs and code with help from Claude, and Lean checks the proofs. The project was
+            inspired by Kol, Ben-Shahar, Sulimany and Englund,
+            {' '}<a href="https://arxiv.org/abs/2606.29687">A Machine-Verified Proof of a Quantum-Optimization Conjecture</a>.
+            It shares no code with their library.
+          </dd>
+        </div>
+        <div>
+          <dt>Possible next steps</dt>
+          <dd>More assets, and noisy simulation with Qiskit Aer.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <ProjectEnd
+      stack={stack}
+      dates="December 2026."
+      link={{ href: 'https://github.com/AbyanIrfan/prove-it-mixer', text: 'Code on GitHub', main: true }}
+      next={{ href: '/projects/lit-search-mcp', text: 'Literature Search MCP Server' }}
+    />
+  </main>
+</Base>
+
+<style>
+  .opening {
+    display: grid;
+    gap: 2rem 3rem;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  code {
+    font-family: ui-monospace, Consolas, Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .real,
+  .gap {
+    margin-bottom: 2rem;
+  }
+  .run,
+  .covers,
+  .results {
+    display: grid;
+    gap: 2rem 3rem;
+    margin-top: 2rem;
+  }
+  .run li {
+    padding-top: 0.9rem;
+    border-top: 2px solid var(--ink);
+  }
+  .project .run h3 {
+    margin-bottom: 0.4rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.015em;
+  }
+  .project .covers h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .covers ul {
+    margin-top: 1rem;
+  }
+  .covers li {
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--pad-line);
+  }
+
+  table {
+    width: 100%;
+    margin-bottom: 1.25rem;
+    border-collapse: collapse;
+    font: 1rem / 1.3 var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  caption {
+    padding-bottom: 0.75rem;
+    text-align: left;
+  }
+  caption strong {
+    margin-right: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  th,
+  td {
+    padding: 0.7rem 0.75rem 0.7rem 0;
+    border-top: 1px solid var(--pad-line);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    vertical-align: bottom;
+  }
+  thead :is(th, td) {
+    border-top: 2px solid var(--ink);
+  }
+  th {
+    font-weight: 500;
+  }
+  .qaoa :is(th, td) {
+    font-weight: 700;
+  }
+  th[scope='row'] {
+    width: 27%;
+  }
+  tbody td {
+    width: 36.5%;
+  }
+  .bar {
+    display: block;
+    width: calc(var(--v) * 100%);
+    height: 0.8rem;
+    margin-top: 0.4rem;
+    border-radius: 0 4px 4px 0;
+    background: var(--muted);
+    opacity: 0.55;
+  }
+  .qaoa .bar {
+    background: var(--hatch-action) var(--blue-pencil);
+    opacity: 1;
+  }
+  .notice {
+    margin-block: 2.5rem;
+    padding: 1rem 1.25rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    font-size: 1.125rem;
+  }
+
+  .project .rows {
+    gap: 0;
+    margin-top: 2rem;
+    border-top: 2px solid var(--ink);
+  }
+  .rows > div {
+    display: grid;
+    gap: 0.25rem 3rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--pad-line);
+  }
+  article {
+    display: grid;
+    gap: 0.5rem 3rem;
+    margin-top: 2.5rem;
+  }
+  article + article {
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--pad-line);
+  }
+  .project article dl {
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .opening,
+    .run,
+    .covers,
+    .results {
+      grid-template-columns: 1fr 1fr;
+    }
+    .lead {
+      grid-column: 1 / -1;
+    }
+    .rows > div {
+      grid-template-columns: 11rem 1fr;
+    }
+    article {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+  @media (min-width: 62rem) {
+    .opening {
+      grid-template-columns: 6fr 3fr 3fr;
+    }
+    .lead {
+      grid-column: auto;
+    }
+    .run {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
